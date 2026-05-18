@@ -22,7 +22,7 @@ The Vehicle Monitoring System (VMS) is a real-time vehicle telemetry tracking an
 
 ## 🚀 Getting Started
 
-1. Clone: `git clone https://github.com/NANDAKISHORE1066/TelemetryAPI.git`
+1. Clone: `git clone https://github.com/2489351_cgcp/TelemetryAPI.git`
 2. Restore: `dotnet restore`
 3. Update DB: `dotnet ef database update`
 4. Run: `dotnet run`
@@ -35,7 +35,7 @@ The Vehicle Monitoring System (VMS) is a real-time vehicle telemetry tracking an
 
 ## 👤 Author
 
-**NANDAKISHORE** - [@NANDAKISHORE1066](https://github.com/NANDAKISHORE1066)
+**Student ID: 2489351** - [@2489351_cgcp](https://github.com/2489351_cgcp)
 
 ---
 Built with ❤️ using .NET 10 and Vanilla JavaScript

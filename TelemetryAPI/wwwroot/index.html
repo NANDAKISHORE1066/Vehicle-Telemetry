@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Monitoring System - VMS</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/pagination.css">
+    <link rel="stylesheet" href="css/admin-features.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container" id="authContainer">
+        <div class="auth-wrapper">
+            <div class="auth-header">
+                <i class="fas fa-car-side"></i>
+                <h1>Vehicle Monitoring System</h1>
+                <p class="subtitle">VMS - Real-time Fleet Tracking & Analytics</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Login</button>
+                <button class="tab-btn" data-tab="register">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <div class="auth-form active" id="loginForm">
+                <div class="user-type-selector">
+                    <label class="radio-label">
+                        <input type="radio" name="loginType" value="user" checked>
+                        <span><i class="fas fa-user"></i> User</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="loginType" value="admin">
+                        <span><i class="fas fa-user-shield"></i> Admin</span>
+                    </label>
+                </div>
+
+                <form id="loginFormSubmit">
+                    <div class="form-group">
+                        <label for="loginUsername">
+                            <i class="fas fa-user"></i> Username
+                        </label>
+                        <input type="text" id="loginUsername" required placeholder="Enter your username">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <input type="password" id="loginPassword" required placeholder="Enter your password">
+                    </div>
+                    <div class="error-message" id="loginError"></div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </form>
+            </div>
+
+            <!-- Register Form -->
+            <div class="auth-form" id="registerForm">
+                <div class="user-type-selector">
+                    <label class="radio-label">
+                        <input type="radio" name="registerType" value="user" checked>
+                        <span><i class="fas fa-user"></i> User</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="registerType" value="admin">
+                        <span><i class="fas fa-user-shield"></i> Admin</span>
+                    </label>
+                </div>
+
+                <form id="registerFormSubmit">
+                    <div class="form-group">
+                        <label for="registerUsername">
+                            <i class="fas fa-user"></i> Username
+                        </label>
+                        <input type="text" id="registerUsername" required placeholder="Choose a username">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">
+                            <i class="fas fa-envelope"></i> Email
+                        </label>
+                        <input type="email" id="registerEmail" required placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">
+                            <i class="fas fa-lock"></i> Password
+                        </label>
+                        <input type="password" id="registerPassword" required placeholder="Create a password">
+                    </div>
+                    <div class="form-group" id="departmentGroup" style="display: none;">
+                        <label for="registerDepartment">
+                            <i class="fas fa-building"></i> Department
+                        </label>
+                        <input type="text" id="registerDepartment" placeholder="Enter department">
+                    </div>
+                    <div class="form-group" id="permissionsGroup" style="display: none;">
+                        <label for="registerPermissions">
+                            <i class="fas fa-key"></i> Permissions
+                        </label>
+                        <input type="text" id="registerPermissions" placeholder="Enter permissions (default: FullAccess)">
+                    </div>
+                    <div class="error-message" id="registerError"></div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Container (Hidden Initially) -->
+    <div class="dashboard-container" id="dashboardContainer" style="display: none;">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <img src="images/vms-logo.svg" alt="VMS Logo" style="width: 40px; height: 40px;">
+                <h2>VMS</h2>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active">
+                    <a href="#" data-page="overview">
+                        <i class="fas fa-dashboard"></i>
+                        <span>Overview</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" data-page="vehicles">
+                        <i class="fas fa-car"></i>
+                        <span>Vehicles</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" data-page="analytics">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" data-page="realtime">
+                        <i class="fas fa-broadcast-tower"></i>
+                        <span>Real-time</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <button class="btn-logout" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="vehicleSearchInput" placeholder="Search vehicles...">
+                </div>
+                <div class="user-info">
+                    <span class="user-name" id="currentUserName"></span>
+                    <span class="user-role" id="currentUserRole"></span>
+                </div>
+            </header>
+
+            <div class="content-area" id="contentArea">
+                <!-- Overview Page -->
+                <div class="page active" id="overviewPage">
+                    <h1 class="page-title">Dashboard Overview</h1>
+
+                    <!-- Admin Controls (Only visible to admins) -->
+                    <div class="admin-controls">
+                        <div class="admin-controls-header">
+                            <h3>
+                                <i class="fas fa-shield-alt"></i> Admin Controls
+                            </h3>
+                        </div>
+                        <div class="admin-actions">
+                            <button class="btn-admin load-more" id="loadMoreDataBtn">
+                                <i class="fas fa-plus-circle"></i> Load More Data
+                            </button>
+                            <button class="btn-admin delete-data" id="deleteDataBtn">
+                                <i class="fas fa-trash-alt"></i> Delete All Data
+                            </button>
+                        </div>
+                        <div class="data-loading-indicator" id="loadingIndicator" style="display: none;">
+                            <div class="spinner"></div>
+                            <span>Processing...</span>
+                        </div>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="filter-controls">
+                        <label><i class="fas fa-filter"></i> Time Range:</label>
+                        <div class="filter-btn-group">
+                            <button class="filter-btn active" data-range="today">
+                                <i class="fas fa-calendar-day"></i> Today
+                            </button>
+                            <button class="filter-btn" data-range="week">
+                                <i class="fas fa-calendar-week"></i> This Week
+                            </button>
+                            <button class="filter-btn" data-range="month">
+                                <i class="fas fa-calendar-alt"></i> This Month
+                            </button>
+                            <button class="filter-btn" data-range="all">
+                                <i class="fas fa-calendar"></i> All Time
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-controls">
+                        <label><i class="fas fa-car"></i> Vehicle Type:</label>
+                        <div class="filter-btn-group">
+                            <button class="filter-btn active" data-type="all">
+                                <i class="fas fa-list"></i> All
+                            </button>
+                            <button class="filter-btn" data-type="car">
+                                <i class="fas fa-car"></i> Cars
+                            </button>
+                            <button class="filter-btn" data-type="truck">
+                                <i class="fas fa-truck"></i> Trucks
+                            </button>
+                            <button class="filter-btn" data-type="bike">
+                                <i class="fas fa-motorcycle"></i> Bikes
+                            </button>
+                            <button class="filter-btn" data-type="bus">
+                                <i class="fas fa-bus"></i> Buses
+                            </button>
+                            <button class="filter-btn" data-type="van">
+                                <i class="fas fa-shuttle-van"></i> Vans
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Stats Cards -->
+                    <div class="stats-grid-enhanced">
+                        <div class="stat-card-enhanced">
+                            <div class="stat-icon-large blue">
+                                <i class="fas fa-car-side"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="totalVehicles">0</div>
+                                <div class="stat-label">Total Vehicles</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> +12% this month
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card-enhanced">
+                            <div class="stat-icon-large green">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="activeVehicles">0</div>
+                                <div class="stat-label">Active Now</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> +5% today
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card-enhanced">
+                            <div class="stat-icon-large orange">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="alertsCount">0</div>
+                                <div class="stat-label">Alerts</div>
+                                <div class="stat-change negative">
+                                    <i class="fas fa-arrow-down"></i> -3 from yesterday
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card-enhanced">
+                            <div class="stat-icon-large cyan">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="avgSpeed">0</div>
+                                <div class="stat-label">Avg Speed</div>
+                                <div class="stat-change positive">
+                                    <i class="fas fa-arrow-up"></i> +2.5 km/h
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card-enhanced">
+                            <div class="stat-icon-large red">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="avgTemp">0°C</div>
+                                <div class="stat-label">Avg Temperature</div>
+                                <div class="stat-change">
+                                    <i class="fas fa-minus"></i> Normal
+                                </div>
+                            </div>
+                        </div>
+                        <div class="stat-card-enhanced">
+                            <div class="stat-icon-large purple">
+                                <i class="fas fa-gas-pump"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="avgFuel">0%</div>
+                                <div class="stat-label">Avg Fuel Level</div>
+                                <div class="stat-change negative">
+                                    <i class="fas fa-arrow-down"></i> -8% today
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Compact Charts Grid -->
+                    <div class="charts-grid-compact">
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-chart-line"></i> Speed Over Time</h3>
+                            <select id="speedTimeVehicleSelect" class="vehicle-select" style="width: 100%; margin-bottom: 10px; padding: 6px; border-radius: 6px; background: var(--secondary-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                                <option value="">Select Vehicle</option>
+                            </select>
+                            <canvas id="speedTimeChart"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-thermometer-half"></i> Temperature Over Time</h3>
+                            <select id="tempTimeVehicleSelect" class="vehicle-select" style="width: 100%; margin-bottom: 10px; padding: 6px; border-radius: 6px; background: var(--secondary-bg); color: var(--text-primary); border: 1px solid var(--border-color);">
+                                <option value="">Select Vehicle</option>
+                            </select>
+                            <canvas id="tempTimeChart"></canvas>
+                        </div>
+                        <div class="chart-card-small donut">
+                            <h3><i class="fas fa-chart-pie"></i> Vehicle Type Distribution</h3>
+                            <canvas id="statusPieChart"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-chart-bar"></i> Average Temperature by Vehicle</h3>
+                            <canvas id="vehicleTempChart"></canvas>
+                        </div>
+                        <div class="chart-card-small donut">
+                            <h3><i class="fas fa-doughnut"></i> Fuel Level Distribution</h3>
+                            <canvas id="fuelDistChart"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-tachometer-alt"></i> RPM Distribution</h3>
+                            <canvas id="rpmDistChart"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-road"></i> Distance Traveled</h3>
+                            <canvas id="distanceChart"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-chart-area"></i> Speed Distribution</h3>
+                            <canvas id="speedDistChart"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-gas-pump"></i> Fuel Level vs Speed</h3>
+                            <canvas id="fuelSpeedChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vehicles Page -->
+                <div class="page" id="vehiclesPage">
+                    <h1 class="page-title">Vehicles</h1>
+
+                    <!-- Page Controls -->
+                    <div class="filter-controls">
+                        <div class="page-size-selector">
+                            <label for="vehiclesPageSize">Items per page:</label>
+                            <select id="vehiclesPageSize">
+                                <option value="12">12</option>
+                                <option value="20" selected>20</option>
+                                <option value="30">30</option>
+                                <option value="50">50</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Vehicles Grid -->
+                    <div class="vehicles-grid" id="vehiclesList"></div>
+                </div>
+
+                <!-- Analytics Page -->
+                <div class="page" id="analyticsPage">
+                    <h1 class="page-title">Advanced Analytics</h1>
+
+                    <!-- Stats Overview -->
+                    <div class="stats-grid-compact">
+                        <div class="stat-card-xs">
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-value" id="analyticsAvgSpeed">0</div>
+                            <div class="stat-label">Avg Speed</div>
+                        </div>
+                        <div class="stat-card-xs">
+                            <div class="stat-icon">
+                                <i class="fas fa-fire"></i>
+                            </div>
+                            <div class="stat-value" id="analyticsMaxTemp">0</div>
+                            <div class="stat-label">Max Temp</div>
+                        </div>
+                        <div class="stat-card-xs">
+                            <div class="stat-icon">
+                                <i class="fas fa-road"></i>
+                            </div>
+                            <div class="stat-value" id="analyticsTotalDist">0</div>
+                            <div class="stat-label">Total Distance</div>
+                        </div>
+                        <div class="stat-card-xs">
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-value" id="analyticsUptime">0</div>
+                            <div class="stat-label">Uptime</div>
+                        </div>
+                    </div>
+
+                    <!-- Compact Charts -->
+                    <div class="charts-grid-compact">
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-chart-bar"></i> Speed Distribution</h3>
+                            <canvas id="speedHistogram"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-thermometer-half"></i> Temperature Range</h3>
+                            <canvas id="tempRangeChart"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-tachometer-alt"></i> RPM Analysis</h3>
+                            <canvas id="analyticsRPMChart"></canvas>
+                        </div>
+                        <div class="chart-card-small">
+                            <h3><i class="fas fa-gas-pump"></i> Fuel Efficiency</h3>
+                            <canvas id="fuelEfficiencyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Real-time Page -->
+                <div class="page" id="realtimePage">
+                    <h1 class="page-title">Real-time Monitoring</h1>
+
+                    <!-- Real-time Stats -->
+                    <div class="stats-grid-compact">
+                        <div class="stat-card-xs">
+                            <div class="stat-icon">
+                                <i class="fas fa-satellite-dish"></i>
+                            </div>
+                            <div class="stat-value" id="realtimeActive">0</div>
+                            <div class="stat-label">Active Vehicles</div>
+                        </div>
+                        <div class="stat-card-xs">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="stat-value" id="realtimeAlerts">0</div>
+                            <div class="stat-label">Live Alerts</div>
+                        </div>
+                        <div class="stat-card-xs">
+                            <div class="stat-icon">
+                                <i class="fas fa-signal"></i>
+                            </div>
+                            <div class="stat-value" id="realtimeSignal">100%</div>
+                            <div class="stat-label">Signal Quality</div>
+                        </div>
+                        <div class="stat-card-xs">
+                            <div class="stat-icon">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div class="stat-value" id="realtimeUpdate">Live</div>
+                            <div class="stat-label">Update Status</div>
+                        </div>
+                    </div>
+
+                    <!-- Real-time Vehicle Grid -->
+                    <div class="vehicles-grid" id="realtimeGrid"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/pagination.js"></script>
+    <script src="js/vehicles-pagination.js"></script>
+    <script src="js/admin-features.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

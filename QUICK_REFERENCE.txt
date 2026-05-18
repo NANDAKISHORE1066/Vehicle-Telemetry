@@ -1,0 +1,101 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                    QUICK REFERENCE CARD                              ║
+║             Vehicle Telemetry API - JWT Auth                         ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ 🚀 START API                                                         │
+└──────────────────────────────────────────────────────────────────────┘
+
+cd TelemetryAPI
+dotnet run
+
+URL: https://localhost:7217/swagger
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ 👤 CREATE FIRST ADMIN (One-Time Setup)                              │
+└──────────────────────────────────────────────────────────────────────┘
+
+POST /api/auth/register-first-admin
+{
+  "username": "admin",
+  "password": "Admin@123",
+  "role": "Admin"
+}
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ 🔐 LOGIN                                                             │
+└──────────────────────────────────────────────────────────────────────┘
+
+POST /api/auth/login
+{
+  "username": "admin",
+  "password": "Admin@123"
+}
+
+Response: Copy the "token" value
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ 🔑 AUTHORIZE IN SWAGGER                                              │
+└──────────────────────────────────────────────────────────────────────┘
+
+1. Click "Authorize" button (🔒)
+2. Enter: Bearer YOUR_TOKEN_HERE
+3. Click "Authorize" → "Close"
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ ✅ ADMIN PERMISSIONS                                                 │
+└──────────────────────────────────────────────────────────────────────┘
+
+✓ GET (View all data)
+✓ POST (Create records)
+✓ PUT (Update records)
+✓ DELETE (Remove records)
+✓ Register new users
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ 👁️ USER PERMISSIONS                                                  │
+└──────────────────────────────────────────────────────────────────────┘
+
+✓ GET (View all data)
+✗ POST (403 Forbidden)
+✗ PUT (403 Forbidden)
+✗ DELETE (403 Forbidden)
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ 📋 COMMON COMMANDS                                                   │
+└──────────────────────────────────────────────────────────────────────┘
+
+Create Migration:
+  dotnet ef migrations add AddAuthentication
+
+Update Database:
+  dotnet ef database update
+
+Run API:
+  dotnet run
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ 🎯 TESTING WORKFLOW                                                  │
+└──────────────────────────────────────────────────────────────────────┘
+
+1. Register first admin
+2. Login as admin → Get token
+3. Authorize in Swagger
+4. Create a regular user (role: "User")
+5. Logout (clear token)
+6. Login as regular user → Get token
+7. Try GET endpoints → ✅ Works
+8. Try POST/PUT/DELETE → ❌ 403 Forbidden
+
+┌──────────────────────────────────────────────────────────────────────┐
+│ ⚠️ REMEMBER                                                          │
+└──────────────────────────────────────────────────────────────────────┘
+
+• Always use "Bearer " prefix with token
+• Tokens expire in 24 hours
+• Admin can do everything
+• Users are read-only
+• Change JWT key in production!
+
+═══════════════════════════════════════════════════════════════════════

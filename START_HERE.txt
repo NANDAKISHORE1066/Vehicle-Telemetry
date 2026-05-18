@@ -1,0 +1,110 @@
+╔══════════════════════════════════════════════════════════════════════╗
+║                                                                      ║
+║          🚀 QUICK START - Vehicle Telemetry API 🚀                  ║
+║                                                                      ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════
+   ⚡ AUTOMATIC SETUP (EASIEST WAY)
+═══════════════════════════════════════════════════════════════════════
+
+Just double-click: RUN_API.bat
+
+This will automatically:
+  ✓ Restore packages
+  ✓ Build project
+  ✓ Create database
+  ✓ Run the API
+  ✓ Open Swagger in browser
+
+═══════════════════════════════════════════════════════════════════════
+   📋 MANUAL SETUP (if you prefer)
+═══════════════════════════════════════════════════════════════════════
+
+cd TelemetryAPI
+
+dotnet restore
+dotnet build
+dotnet ef migrations add AddAuthentication
+dotnet ef database update
+dotnet run
+
+Then open: https://localhost:7217/swagger
+
+═══════════════════════════════════════════════════════════════════════
+   👤 FIRST TIME SETUP - CREATE ADMIN USER
+═══════════════════════════════════════════════════════════════════════
+
+In Swagger UI:
+
+1. Find: POST /api/auth/register-first-admin
+2. Click "Try it out"
+3. Enter:
+   {
+     "username": "admin",
+     "password": "Admin@123",
+     "role": "Admin"
+   }
+4. Click "Execute"
+
+═══════════════════════════════════════════════════════════════════════
+   🔐 LOGIN AND GET TOKEN
+═══════════════════════════════════════════════════════════════════════
+
+1. Find: POST /api/auth/login
+2. Click "Try it out"
+3. Enter:
+   {
+     "username": "admin",
+     "password": "Admin@123"
+   }
+4. Click "Execute"
+5. Copy the "token" from response
+
+═══════════════════════════════════════════════════════════════════════
+   🔑 AUTHORIZE IN SWAGGER
+═══════════════════════════════════════════════════════════════════════
+
+1. Click the "Authorize" button (🔒 icon at top)
+2. In the value field, enter: Bearer YOUR_TOKEN_HERE
+   Example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+3. Click "Authorize"
+4. Click "Close"
+
+Now you can use ALL API endpoints!
+
+═══════════════════════════════════════════════════════════════════════
+   ✅ WHAT'S FIXED
+═══════════════════════════════════════════════════════════════════════
+
+✓ AppDbContext now includes Users DbSet
+✓ AuthService uses modern SHA256.HashData method
+✓ All NuGet packages properly configured
+✓ Primary constructors used in all services/controllers
+✓ JWT authentication fully configured
+✓ Role-based authorization working
+✓ Swagger UI with JWT support
+
+═══════════════════════════════════════════════════════════════════════
+   🎯 TEST ROLE-BASED ACCESS
+═══════════════════════════════════════════════════════════════════════
+
+AS ADMIN (after login):
+  ✅ GET /api/vehicles - Works
+  ✅ POST /api/vehicles - Works
+  ✅ PUT /api/vehicles/{id} - Works
+  ✅ DELETE /api/vehicles/{id} - Works
+
+AS USER (create via admin, then login):
+  ✅ GET /api/vehicles - Works
+  ❌ POST /api/vehicles - 403 Forbidden
+  ❌ PUT /api/vehicles/{id} - 403 Forbidden
+  ❌ DELETE /api/vehicles/{id} - 403 Forbidden
+
+═══════════════════════════════════════════════════════════════════════
+
+Ready? Run: RUN_API.bat
+
+Or manually: cd TelemetryAPI && dotnet run
+
+═══════════════════════════════════════════════════════════════════════

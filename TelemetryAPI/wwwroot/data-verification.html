@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Verification - Telemetry API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 { color: #2c3e50; }
+        h2 { color: #3498db; margin-top: 0; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        .success { color: #27ae60; font-weight: bold; }
+        .error { color: #e74c3c; font-weight: bold; }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Telemetry API - Data Verification</h1>
+
+    <div class="card">
+        <h2>Database Statistics</h2>
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Total Vehicles</div>
+                <div class="stat-value" id="vehicleCount">--</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Total Readings</div>
+                <div class="stat-value" id="readingCount">--</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Avg Readings/Vehicle</div>
+                <div class="stat-value" id="avgReadings">--</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Latest Reading</div>
+                <div class="stat-value" id="latestTime" style="font-size: 16px;">--</div>
+            </div>
+        </div>
+        <button class="btn" onclick="loadData()">🔄 Refresh Data</button>
+        <button class="btn" onclick="window.location.href='/database-management.html'">⚙️ Database Management</button>
+        <button class="btn" onclick="window.location.href='/'">🏠 Main Dashboard</button>
+    </div>
+
+    <div class="card">
+        <h2>Vehicles List (SQL Server Data)</h2>
+        <div id="vehiclesTable">
+            <div class="loading">Loading vehicles...</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Recent Vehicle Readings (SQL Server Data)</h2>
+        <div id="readingsTable">
+            <div class="loading">Loading readings...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+
+        async function loadData() {
+            await Promise.all([
+                loadStats(),
+                loadVehicles(),
+                loadReadings()
+            ]);
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE}/DataManagement/stats`);
+                const stats = await response.json();
+
+                document.getElementById('vehicleCount').textContent = stats.vehicles;
+                document.getElementById('readingCount').textContent = stats.readings;
+                document.getElementById('avgReadings').textContent = 
+                    stats.vehicles > 0 ? Math.round(stats.readings / stats.vehicles) : 0;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadVehicles() {
+            try {
+                const response = await fetch(`${API_BASE}/Vehicles`);
+                const vehicles = await response.json();
+
+                if (vehicles.length === 0) {
+                    document.getElementById('vehiclesTable').innerHTML = 
+                        '<p class="error">No vehicles found in database!</p>';
+                    return;
+                }
+
+                let html = '<table><thead><tr><th>ID</th><th>Name</th><th>Model</th><th>Type</th><th>Created At</th></tr></thead><tbody>';
+
+                vehicles.slice(0, 20).forEach(v => {
+                    html += `<tr>
+                        <td>${v.id}</td>
+                        <td><strong>${v.name}</strong></td>
+                        <td>${v.model}</td>
+                        <td><span style="background: #3498db; color: white; padding: 4px 8px; border-radius: 4px;">${v.type}</span></td>
+                        <td>${new Date(v.createdAt).toLocaleString()}</td>
+                    </tr>`;
+                });
+
+                html += '</tbody></table>';
+
+                if (vehicles.length > 20) {
+                    html += `<p><em>Showing 20 of ${vehicles.length} vehicles</em></p>`;
+                }
+
+                document.getElementById('vehiclesTable').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading vehicles:', error);
+                document.getElementById('vehiclesTable').innerHTML = 
+                    `<p class="error">Error loading vehicles: ${error.message}</p>`;
+            }
+        }
+
+        async function loadReadings() {
+            try {
+                const response = await fetch(`${API_BASE}/Readings`);
+                const readings = await response.json();
+
+                if (readings.length === 0) {
+                    document.getElementById('readingsTable').innerHTML = 
+                        '<p class="error">No readings found in database!</p>';
+                    return;
+                }
+
+                // Sort by timestamp descending
+                readings.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                // Update latest time
+                const latestReading = readings[0];
+                const latestTime = new Date(latestReading.timestamp);
+                const timeAgo = getTimeAgo(latestTime);
+                document.getElementById('latestTime').textContent = timeAgo;
+
+                let html = '<table><thead><tr><th>Vehicle ID</th><th>Speed (km/h)</th><th>Temp (°C)</th><th>Latitude</th><th>Longitude</th><th>Timestamp</th></tr></thead><tbody>';
+
+                readings.slice(0, 50).forEach(r => {
+                    const speedClass = r.speed > 120 ? 'style="color: #e74c3c; font-weight: bold;"' : '';
+                    const tempClass = r.engineTemp > 100 ? 'style="color: #e74c3c; font-weight: bold;"' : '';
+
+                    html += `<tr>
+                        <td><strong>${r.vehicleId}</strong></td>
+                        <td ${speedClass}>${r.speed?.toFixed(1) || 'N/A'}</td>
+                        <td ${tempClass}>${r.engineTemp?.toFixed(1) || 'N/A'}</td>
+                        <td>${r.latitude?.toFixed(6) || 'N/A'}</td>
+                        <td>${r.longitude?.toFixed(6) || 'N/A'}</td>
+                        <td>${new Date(r.timestamp).toLocaleString()}</td>
+                    </tr>`;
+                });
+
+                html += '</tbody></table>';
+
+                if (readings.length > 50) {
+                    html += `<p><em>Showing 50 of ${readings.length} readings</em></p>`;
+                }
+
+                document.getElementById('readingsTable').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading readings:', error);
+                document.getElementById('readingsTable').innerHTML = 
+                    `<p class="error">Error loading readings: ${error.message}</p>`;
+            }
+        }
+
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+
+            if (seconds < 60) return `${seconds}s ago`;
+            if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+            return `${Math.floor(seconds / 86400)}d ago`;
+        }
+
+        // Load data on page load
+        window.addEventListener('DOMContentLoaded', loadData);
+
+        // Auto-refresh every 30 seconds
+        setInterval(loadData, 30000);
+    </script>
+</body>
+</html>

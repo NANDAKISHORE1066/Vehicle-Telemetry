@@ -1,0 +1,22 @@
+.dashboard-container {
+  padding: 20px;
+}
+
+.info-item {
+  padding: 15px;
+  background: var(--bg-color);
+  border-radius: 8px;
+}
+
+.info-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.info-value {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}

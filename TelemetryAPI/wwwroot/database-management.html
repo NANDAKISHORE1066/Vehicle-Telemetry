@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Management - Telemetry API</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .db-management {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .db-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .db-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-box h3 {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .stat-box .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .log-box {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="db-management">
+        <div class="db-card">
+            <h1><i class="fas fa-database"></i> Database Management</h1>
+            <p>Manage and monitor your Telemetry API database</p>
+        </div>
+
+        <div class="db-card">
+            <h2><i class="fas fa-chart-bar"></i> Current Statistics</h2>
+            <div class="db-stats" id="statsContainer">
+                <div class="stat-box">
+                    <h3>Vehicles</h3>
+                    <div class="value" id="vehicleCount">--</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Readings</h3>
+                    <div class="value" id="readingCount">--</div>
+                    <div style="font-size: 12px; margin-top: 5px;">
+                        <span id="readingPercentage">--</span>% of limit
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <h3>Users</h3>
+                    <div class="value" id="userCount">--</div>
+                </div>
+                <div class="stat-box">
+                    <h3>Admins</h3>
+                    <div class="value" id="adminCount">--</div>
+                </div>
+            </div>
+
+            <div class="db-card" style="background: #fff3cd; border-left: 4px solid #ffc107; margin: 15px 0;">
+                <h3 style="margin: 0 0 10px 0; color: #856404;"><i class="fas fa-info-circle"></i> Threshold Limits</h3>
+                <p style="margin: 5px 0; color: #856404;">
+                    <strong>Total Readings Limit:</strong> <span id="thresholdMax">10,000</span><br>
+                    <strong>Per Vehicle Limit:</strong> <span id="perVehicleMax">100</span><br>
+                    <strong>Current Usage:</strong> <span id="thresholdCurrent">--</span> / <span id="thresholdLimit">--</span>
+                    (<span id="thresholdPercent">--</span>%)<br>
+                    <strong>Status:</strong> <span id="thresholdStatus">--</span>
+                </p>
+            </div>
+
+            <button class="btn btn-primary" onclick="loadStats()">
+                <i class="fas fa-sync-alt"></i> Refresh Stats
+            </button>
+        </div>
+
+        <div class="db-card">
+            <h2><i class="fas fa-tools"></i> Database Actions</h2>
+
+            <div style="background: #e7f3ff; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                <h3 style="margin: 0 0 10px 0;"><i class="fas fa-key"></i> Admin Override (Optional)</h3>
+                <input type="text" id="adminUsername" placeholder="Enter admin username to bypass threshold"
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px;">
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" id="bypassThreshold"> 
+                    <strong>Bypass threshold limits</strong> (requires admin username)
+                </label>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-success" onclick="reseedDatabase(false)">
+                    <i class="fas fa-seedling"></i> Seed Database (Keep Existing)
+                </button>
+                <button class="btn btn-warning" onclick="reseedDatabase(true)">
+                    <i class="fas fa-redo"></i> Re-seed Database (Clear & Reseed)
+                </button>
+                <button class="btn btn-primary" onclick="generateReadings(20)">
+                    <i class="fas fa-plus-circle"></i> Generate 20 Readings
+                </button>
+                <button class="btn btn-primary" onclick="generateReadings(50)">
+                    <i class="fas fa-plus-circle"></i> Generate 50 Readings
+                </button>
+                <button class="btn btn-primary" onclick="generateReadings(100)">
+                    <i class="fas fa-plus-circle"></i> Generate 100 Readings (May require admin)
+                </button>
+            </div>
+        </div>
+
+        <div class="db-card">
+            <h2><i class="fas fa-terminal"></i> Operation Log</h2>
+            <div class="log-box" id="logBox">Waiting for operations...</div>
+        </div>
+
+        <div class="db-card">
+            <button class="btn btn-primary" onclick="window.location.href='/'">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = '/api';
+
+        function log(message, type = 'info') {
+            const logBox = document.getElementById('logBox');
+            const timestamp = new Date().toLocaleTimeString();
+            const icon = type === 'error' ? '✗' : type === 'success' ? '✓' : 'ℹ';
+            logBox.textContent += `[${timestamp}] ${icon} ${message}\n`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        async function loadStats() {
+            try {
+                log('Loading database statistics...');
+                const response = await fetch(`${API_BASE_URL}/DataManagement/stats`);
+
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('vehicleCount').textContent = stats.vehicles;
+                    document.getElementById('readingCount').textContent = stats.readings;
+                    document.getElementById('userCount').textContent = stats.users;
+                    document.getElementById('adminCount').textContent = stats.admins;
+                    log(`Stats loaded - Vehicles: ${stats.vehicles}, Readings: ${stats.readings}`, 'success');
+                } else {
+                    log('Failed to load stats: ' + response.statusText, 'error');
+                }
+
+                const thresholdResponse = await fetch(`${API_BASE_URL}/DataManagement/threshold-status`);
+                if (thresholdResponse.ok) {
+                    const threshold = await thresholdResponse.json();
+                    document.getElementById('thresholdMax').textContent = threshold.maxTotalReadings.toLocaleString();
+                    document.getElementById('perVehicleMax').textContent = threshold.maxReadingsPerVehicle;
+                    document.getElementById('thresholdCurrent').textContent = threshold.currentTotalReadings.toLocaleString();
+                    document.getElementById('thresholdLimit').textContent = threshold.maxTotalReadings.toLocaleString();
+                    document.getElementById('thresholdPercent').textContent = threshold.percentageUsed.toFixed(1);
+                    document.getElementById('readingPercentage').textContent = threshold.percentageUsed.toFixed(1);
+                    const statusText = threshold.thresholdReached ? '🔴 LIMIT REACHED' : threshold.canGenerateMore ? '🟢 Can generate' : '🟡 Near limit';
+                    document.getElementById('thresholdStatus').textContent = statusText;
+                }
+            } catch (error) {
+                log('Error loading stats: ' + error.message, 'error');
+            }
+        }
+
+        async function reseedDatabase(clearExisting) {
+            const action = clearExisting ? 'Clear and re-seed' : 'Seed';
+            if (!confirm(`${action} the database? ${clearExisting ? 'This will delete ALL existing data!' : ''}`)) {
+                return;
+            }
+
+            try {
+                log(`${action}ing database...`);
+                const response = await fetch(`${API_BASE_URL}/DataManagement/reseed?clearExisting=${clearExisting}`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    log(`✓ ${result.message}`, 'success');
+                    log(`  Vehicles created: ${result.vehiclesCreated}`, 'success');
+                    log(`  Readings created: ${result.readingsCreated}`, 'success');
+                    await loadStats();
+                } else {
+                    log('Failed: ' + result.message, 'error');
+                }
+            } catch (error) {
+                log('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function generateReadings(count) {
+            try {
+                const adminUsername = document.getElementById('adminUsername').value.trim();
+                const bypassThreshold = document.getElementById('bypassThreshold').checked;
+
+                if (bypassThreshold && !adminUsername) {
+                    log('❌ Admin username required', 'error');
+                    alert('Please enter an admin username to bypass threshold limits.');
+                    return;
+                }
+
+                log(`Generating ${count} readings per vehicle...`);
+                let url = `${API_BASE_URL}/DataManagement/generate-readings?countPerVehicle=${count}`;
+                if (adminUsername) url += `&adminUsername=${encodeURIComponent(adminUsername)}`;
+                if (bypassThreshold) url += `&bypassThreshold=true`;
+
+                const response = await fetch(url, { method: 'POST' });
+                const result = await response.json();
+
+                if (response.ok) {
+                    log(`✓ ${result.message}`, 'success');
+                    log(`  Total: ${result.totalReadings}`, 'success');
+                    if (result.adminBypass) log(`  Admin: ${result.adminUsername}`, 'success');
+                    await loadStats();
+                } else if (response.status === 400 && result.requiresAdminPermission) {
+                    log('⚠️ Threshold reached! Admin required', 'error');
+                    alert('Threshold limit reached!\n\nEnter admin username and check bypass to continue.');
+                } else if (response.status === 401) {
+                    log('❌ Admin auth failed', 'error');
+                } else {
+                    log('Failed: ' + result.message, 'error');
+                }
+            } catch (error) {
+                log('Error: ' + error.message, 'error');
+            }
+        }
+
+        // Load stats on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+        });
+    </script>
+</body>
+</html>

@@ -735,8 +735,10 @@ export class AdminComponent implements OnInit {
 
   loadVehicles(): void {
     this.loading = true;
+    console.log('Admin Component - Loading vehicles...');
     this.telemetryService.getVehicles().subscribe({
       next: (vehicles) => {
+        console.log('Admin Component - Received vehicles:', vehicles);
         this.vehicles = vehicles;
         this.filterVehicles();
         this.loading = false;

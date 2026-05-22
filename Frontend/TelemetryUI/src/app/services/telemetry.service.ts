@@ -43,6 +43,8 @@ export class TelemetryService {
   // Vehicle endpoints
   getVehicles(): Observable<Vehicle[]> {
     const params = this.getUserParams();
+    console.log('TelemetryService.getVehicles - Params:', params.toString());
+    console.log('TelemetryService.getVehicles - Role:', this.authService.role, 'UserId:', this.authService.userId);
     return this.http.get<Vehicle[]>(`${this.apiUrl}/vehicles`, { params })
       .pipe(catchError(this.handleError));
   }

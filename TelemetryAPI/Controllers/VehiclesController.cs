@@ -48,7 +48,7 @@ public class VehiclesController(AppDbContext context) : ControllerBase
             return NotFound();
         }
 
-        // Check ownership for users
+        
         if (role == "User" && vehicle.UserId != userId)
         {
             return Forbid();
@@ -64,11 +64,11 @@ public class VehiclesController(AppDbContext context) : ControllerBase
         [FromQuery] int? userId = null,
         [FromQuery] string? role = null)
     {
-        vehicle.Id = 0; // Ensure Id is 0 for identity column
+        vehicle.Id = 0; 
 
         if (role == "User" && userId.HasValue)
         {
-            // Check user's vehicle count limit (3 max)
+            
             var userVehicleCount = await context.Vehicles
                 .CountAsync(v => v.UserId == userId.Value);
 
@@ -77,13 +77,13 @@ public class VehiclesController(AppDbContext context) : ControllerBase
                 return BadRequest(new { message = "You can only register up to 3 vehicles." });
             }
 
-            // Set the owner and mark as pending approval
+            
             vehicle.UserId = userId.Value;
             vehicle.IsApproved = false;
         }
         else if (role == "Admin")
         {
-            // Admin vehicles have no owner (system vehicles) and are auto-approved
+            
             vehicle.UserId = null;
             vehicle.IsApproved = true;
         }
@@ -113,7 +113,7 @@ public class VehiclesController(AppDbContext context) : ControllerBase
             return NotFound();
         }
 
-        // Check ownership for users
+        
         if (role == "User" && existingVehicle.UserId != userId)
         {
             return Forbid();
@@ -142,14 +142,12 @@ public class VehiclesController(AppDbContext context) : ControllerBase
         return NoContent();
     }
 
-    /// <summary>
-    /// Get pending vehicles awaiting admin approval (Admin only)
-    /// </summary>
+
     [HttpGet("pending")]
     public async Task<ActionResult<IEnumerable<Vehicle>>> GetPendingVehicles(
         [FromQuery] string? role = null)
     {
-        // Only admins can see pending vehicles
+        
         if (role != "Admin")
         {
             return Forbid();
@@ -157,23 +155,21 @@ public class VehiclesController(AppDbContext context) : ControllerBase
 
         var pendingVehicles = await context.Vehicles
             .AsNoTracking()
-            .Where(v => !v.IsApproved && v.UserId != null) // Only user-owned vehicles need approval
-            .Include(v => v.Owner) // Include owner info
+            .Where(v => !v.IsApproved && v.UserId != null) 
+            .Include(v => v.Owner) 
             .OrderByDescending(v => v.CreatedAt)
             .ToListAsync();
 
         return Ok(pendingVehicles);
     }
 
-    /// <summary>
-    /// Approve a vehicle (Admin only)
-    /// </summary>
+    
     [HttpPut("{id}/approve")]
     public async Task<IActionResult> ApproveVehicle(
         int id,
         [FromQuery] string? role = null)
     {
-        // Only admins can approve vehicles
+   
         if (role != "Admin")
         {
             return Forbid();
@@ -196,9 +192,7 @@ public class VehiclesController(AppDbContext context) : ControllerBase
         return Ok(new { message = "Vehicle approved successfully", vehicle });
     }
 
-    /// <summary>
-    /// Delete a vehicle - Users can delete their own, Admins can delete any
-    /// </summary>
+   
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteVehicle(
         int id,
@@ -211,7 +205,7 @@ public class VehiclesController(AppDbContext context) : ControllerBase
             return NotFound();
         }
 
-        // Check ownership for users
+ 
         if (role == "User" && vehicle.UserId != userId)
         {
             return Forbid();

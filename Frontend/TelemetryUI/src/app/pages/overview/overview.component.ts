@@ -124,8 +124,10 @@ export class OverviewComponent implements OnInit {
   }
 
   loadData(): void {
+    console.log('Overview Component - Loading vehicles...');
     this.telemetryService.getVehicles().subscribe({
       next: (vehicles) => {
+        console.log('Overview Component - Received vehicles:', vehicles);
         this.vehicles = vehicles;
         this.totalVehicles = vehicles.length;
         this.activeVehicles = Math.floor(vehicles.length * 0.85);

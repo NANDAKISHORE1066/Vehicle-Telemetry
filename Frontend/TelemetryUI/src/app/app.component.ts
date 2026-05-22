@@ -26,7 +26,7 @@ import { filter } from 'rxjs/operators';
     }
 
     main.with-layout {
-      margin-left: 280px;
+      margin-left: 240px;
       margin-top: 70px;
       padding: 2rem;
       min-height: calc(100vh - 70px);

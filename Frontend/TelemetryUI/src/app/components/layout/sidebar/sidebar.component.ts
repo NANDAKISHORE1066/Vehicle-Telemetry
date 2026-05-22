@@ -32,7 +32,7 @@ interface MenuItem {
       position: fixed;
       top: 70px;
       left: 0;
-      width: 80px;
+      width: 240px;
       height: calc(100vh - 70px);
       background: rgba(15, 23, 42, 0.6);
       border-right: 1px solid rgba(148, 163, 184, 0.1);
@@ -40,11 +40,7 @@ interface MenuItem {
       -webkit-backdrop-filter: blur(20px);
       padding: 1.5rem 0;
       z-index: 999;
-      transition: width 0.3s ease;
-    }
-
-    .sidebar:hover {
-      width: 240px;
+      transition: all 0.3s ease;
     }
 
     .menu-items {
@@ -97,12 +93,8 @@ interface MenuItem {
     .menu-label {
       font-size: 0.9rem;
       font-weight: 500;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .sidebar:hover .menu-label {
       opacity: 1;
+      transition: opacity 0.3s ease;
     }
 
     :host-context(.light-theme) .sidebar {

@@ -192,6 +192,24 @@ import { ThemeToggleComponent } from '../../components/layout/theme-toggle/theme
           <div *ngIf="registerData.role === 'Admin'" class="form-group">
             <label>
               <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Admin Token (Required)
+            </label>
+            <input 
+              type="password" 
+              [(ngModel)]="registerData.adminToken"
+              name="reg-admin-token"
+              placeholder="Enter admin registration token"
+              class="form-input glass-effect"
+              required
+              [disabled]="loading">
+          </div>
+
+          <div *ngIf="registerData.role === 'Admin'" class="form-group">
+            <label>
+              <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                 <polyline points="9 22 9 12 15 12 15 22"/>
               </svg>
@@ -667,7 +685,8 @@ export class LoginComponent {
     password: '',
     email: '',
     role: 'User',
-    department: ''
+    department: '',
+    adminToken: ''
   };
 
   constructor(
@@ -741,6 +760,16 @@ export class LoginComponent {
 
     if (this.registerData.role === 'User' && !this.registerData.email) {
       this.error = 'Email is required for User registration';
+      return;
+    }
+
+    if (this.registerData.role === 'Admin' && !this.registerData.adminToken) {
+      this.error = 'Admin token is required for Admin registration';
+      return;
+    }
+
+    if (this.registerData.role === 'Admin' && this.registerData.adminToken !== 'rohith') {
+      this.error = 'Invalid admin token. Please contact administrator.';
       return;
     }
 

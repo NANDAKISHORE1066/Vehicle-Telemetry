@@ -39,7 +39,7 @@ import { TelemetryService } from '../../../services/telemetry.service';
           </div>
 
           <div *ngIf="currentUser" class="user-info glass-effect">
-            <span class="user-icon">{{ currentUser.role === 'Admin' ? '👑' : '👤' }}</span>
+            <span class="user-icon">👤</span>
             <div class="user-details">
               <span class="username">{{ currentUser.username }}</span>
               <span class="role-badge" [class.admin]="currentUser.role === 'Admin'">

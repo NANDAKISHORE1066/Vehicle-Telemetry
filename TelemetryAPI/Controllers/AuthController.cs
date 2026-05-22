@@ -17,16 +17,39 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
             logger.LogInformation("Registration attempt for username: {Username}, role: {Role}", 
                 request.Username, request.Role);
 
-            
+            // Validate Role
             if (request.Role != "Admin" && request.Role != "User")
             {
                 return BadRequest(new { message = "Role must be either 'Admin' or 'User'" });
             }
 
-           
-            if (request.Role == "User" && string.IsNullOrWhiteSpace(request.Email))
+            // Validate Password
+            var passwordValidation = ValidatePassword(request.Password);
+            if (!passwordValidation.IsValid)
             {
-                return BadRequest(new { message = "Email is required for User registration" });
+                return BadRequest(new { message = passwordValidation.ErrorMessage });
+            }
+
+            // Validate Email for User role
+            if (request.Role == "User")
+            {
+                if (string.IsNullOrWhiteSpace(request.Email))
+                {
+                    return BadRequest(new { message = "Email is required for User registration" });
+                }
+
+                var emailValidation = ValidateEmail(request.Email);
+                if (!emailValidation.IsValid)
+                {
+                    return BadRequest(new { message = emailValidation.ErrorMessage });
+                }
+
+                // Check if email already exists
+                var emailExists = await authService.IsEmailExists(request.Email);
+                if (emailExists)
+                {
+                    return BadRequest(new { message = "Email already registered. Please use a different email." });
+                }
             }
 
             if (request.Role == "Admin" && string.IsNullOrWhiteSpace(request.Department))
@@ -155,5 +178,82 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
         }
 
         return StatusCode(500, new { message = "Unable to determine user type" });
+    }
+
+    // Email Validation Helper
+    private (bool IsValid, string ErrorMessage) ValidateEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return (false, "Email is required");
+        }
+
+        // Check for @ symbol
+        if (!email.Contains('@'))
+        {
+            return (false, "Email must contain '@' symbol");
+        }
+
+        // Check for valid extensions
+        var validExtensions = new[] { ".com", ".in", ".org", ".net", ".edu", ".gov" };
+        var hasValidExtension = validExtensions.Any(ext => email.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
+
+        if (!hasValidExtension)
+        {
+            return (false, "Email must end with a valid extension (.com, .in, .org, .net, .edu, .gov)");
+        }
+
+        // Basic format check
+        var emailParts = email.Split('@');
+        if (emailParts.Length != 2 || string.IsNullOrWhiteSpace(emailParts[0]) || string.IsNullOrWhiteSpace(emailParts[1]))
+        {
+            return (false, "Email format is invalid");
+        }
+
+        // Check domain has a dot
+        if (!emailParts[1].Contains('.'))
+        {
+            return (false, "Email domain must contain a '.'");
+        }
+
+        return (true, string.Empty);
+    }
+
+    // Password Validation Helper
+    private (bool IsValid, string ErrorMessage) ValidatePassword(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            return (false, "Password is required");
+        }
+
+        if (password.Length < 8)
+        {
+            return (false, "Password must be at least 8 characters long");
+        }
+
+        if (!password.Any(char.IsUpper))
+        {
+            return (false, "Password must contain at least one uppercase letter");
+        }
+
+        if (!password.Any(char.IsLower))
+        {
+            return (false, "Password must contain at least one lowercase letter");
+        }
+
+        if (!password.Any(char.IsDigit))
+        {
+            return (false, "Password must contain at least one number");
+        }
+
+        // Check for special characters
+        var specialChars = "!@#$%^&*()_+-=[]{}|;:,.<>?/~`";
+        if (!password.Any(c => specialChars.Contains(c)))
+        {
+            return (false, "Password must contain at least one special character (!@#$%^&*()_+-=[]{}|;:,.<>?/~`)");
+        }
+
+        return (true, string.Empty);
     }
 }

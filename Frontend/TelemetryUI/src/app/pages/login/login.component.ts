@@ -148,6 +148,15 @@ import { ThemeToggleComponent } from '../../components/layout/theme-toggle/theme
               class="form-input glass-effect"
               required
               [disabled]="loading">
+            <div class="password-requirements">
+              <small>Password must be at least 8 characters with:</small>
+              <ul>
+                <li [class.valid]="hasUpperCase(registerData.password)">One uppercase letter</li>
+                <li [class.valid]="hasLowerCase(registerData.password)">One lowercase letter</li>
+                <li [class.valid]="hasNumber(registerData.password)">One number</li>
+                <li [class.valid]="hasSpecialChar(registerData.password)">One special character</li>
+              </ul>
+            </div>
           </div>
 
           <div class="form-group">
@@ -515,6 +524,53 @@ import { ThemeToggleComponent } from '../../components/layout/theme-toggle/theme
       to { opacity: 1; transform: translateY(0); }
     }
 
+    .password-requirements {
+      margin-top: 0.5rem;
+      padding: 0.8rem;
+      background: rgba(30, 41, 59, 0.4);
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .password-requirements small {
+      color: #94a3b8;
+      font-size: 0.75rem;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .password-requirements ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+    }
+
+    .password-requirements li {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .password-requirements li::before {
+      content: '?';
+      color: #ef4444;
+      font-weight: bold;
+    }
+
+    .password-requirements li.valid {
+      color: #6ee7b7;
+    }
+
+    .password-requirements li.valid::before {
+      content: '?';
+      color: #10b981;
+    }
+
     .btn-auth {
       display: flex;
       align-items: center;
@@ -758,9 +814,25 @@ export class LoginComponent {
       return;
     }
 
-    if (this.registerData.role === 'User' && !this.registerData.email) {
-      this.error = 'Email is required for User registration';
+    // Password validation
+    const passwordError = this.validatePassword(this.registerData.password);
+    if (passwordError) {
+      this.error = passwordError;
       return;
+    }
+
+    // Email validation for User role
+    if (this.registerData.role === 'User') {
+      if (!this.registerData.email) {
+        this.error = 'Email is required for User registration';
+        return;
+      }
+
+      const emailError = this.validateEmail(this.registerData.email);
+      if (emailError) {
+        this.error = emailError;
+        return;
+      }
     }
 
     if (this.registerData.role === 'Admin' && !this.registerData.adminToken) {
@@ -798,5 +870,80 @@ export class LoginComponent {
         this.loading = false;
       }
     });
+  }
+
+  // Email validation
+  validateEmail(email: string): string | null {
+    if (!email) {
+      return 'Email is required';
+    }
+
+    if (!email.includes('@')) {
+      return 'Email must contain @ symbol';
+    }
+
+    const validExtensions = ['.com', '.in', '.org', '.net', '.edu', '.gov'];
+    const hasValidExtension = validExtensions.some(ext => email.toLowerCase().endsWith(ext));
+
+    if (!hasValidExtension) {
+      return 'Email must end with .com, .in, .org, .net, .edu, or .gov';
+    }
+
+    const emailParts = email.split('@');
+    if (emailParts.length !== 2 || !emailParts[0] || !emailParts[1]) {
+      return 'Invalid email format';
+    }
+
+    if (!emailParts[1].includes('.')) {
+      return 'Email domain must contain a dot';
+    }
+
+    return null;
+  }
+
+  // Password validation
+  validatePassword(password: string): string | null {
+    if (!password) {
+      return 'Password is required';
+    }
+
+    if (password.length < 8) {
+      return 'Password must be at least 8 characters long';
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      return 'Password must contain at least one uppercase letter';
+    }
+
+    if (!/[a-z]/.test(password)) {
+      return 'Password must contain at least one lowercase letter';
+    }
+
+    if (!/[0-9]/.test(password)) {
+      return 'Password must contain at least one number';
+    }
+
+    if (!/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?/~`]/.test(password)) {
+      return 'Password must contain at least one special character';
+    }
+
+    return null;
+  }
+
+  // Helper methods for password requirements display
+  hasUpperCase(password: string): boolean {
+    return /[A-Z]/.test(password);
+  }
+
+  hasLowerCase(password: string): boolean {
+    return /[a-z]/.test(password);
+  }
+
+  hasNumber(password: string): boolean {
+    return /[0-9]/.test(password);
+  }
+
+  hasSpecialChar(password: string): boolean {
+    return /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?/~`]/.test(password);
   }
 }

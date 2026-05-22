@@ -97,6 +97,11 @@ public class AuthService(AppDbContext context)
         return await context.Admins.AnyAsync(a => a.Id == userId);
     }
 
+    public async Task<bool> IsEmailExists(string email)
+    {
+        return await context.Users.AnyAsync(u => u.Email == email);
+    }
+
     private static string HashPassword(string password)
     {
         var hashedBytes = SHA256.HashData(Encoding.UTF8.GetBytes(password));

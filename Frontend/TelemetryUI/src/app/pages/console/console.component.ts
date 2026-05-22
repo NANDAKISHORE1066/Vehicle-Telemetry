@@ -1,12 +1,13 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { TelemetryService } from '../../services/telemetry.service';
 import { VehicleJourney, Vehicle } from '../../models/telemetry.models';
 
 @Component({
   selector: 'app-console',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="page-container">
       <div class="page-header">
@@ -74,7 +75,39 @@ import { VehicleJourney, Vehicle } from '../../models/telemetry.models';
       </div>
 
       <div class="controls-panel glass-effect">
-        <button class="control-btn glass-effect" (click)="startReplay()" [disabled]="replayActive">
+        <div class="vehicle-selector">
+          <label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 17h14v2h-14v-2z"/>
+              <path d="M4 12l3-7h10l3 7v5h-16v-5z"/>
+              <circle cx="7" cy="17" r="2"/>
+              <circle cx="17" cy="17" r="2"/>
+            </svg>
+            Select Vehicle to Simulate
+          </label>
+          <select 
+            [(ngModel)]="selectedVehicleId" 
+            (ngModelChange)="onVehicleSelect()"
+            class="vehicle-dropdown glass-effect"
+            [disabled]="replayActive">
+            <option [ngValue]="null">-- Select a Vehicle --</option>
+            <option *ngFor="let vehicle of allVehicles" [ngValue]="vehicle.id">
+              {{ vehicle.name }} ({{ vehicle.model }})
+            </option>
+          </select>
+        </div>
+        <div class="simulate-button">
+          <button 
+            class="control-btn glass-effect simulate-btn" 
+            (click)="simulateSelectedVehicle()" 
+            [disabled]="!selectedVehicleId || replayActive || loading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            {{ loading ? 'Loading...' : 'Simulate Vehicle' }}
+          </button>
+        </div>
+        <button class="control-btn glass-effect" (click)="startReplay()" [disabled]="replayActive || !hasJourneyData()">
           <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           Start
         </button>
@@ -346,7 +379,83 @@ import { VehicleJourney, Vehicle } from '../../models/telemetry.models';
       height: 18px;
     }
 
-    .controls-panel { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; }
+    .controls-panel { 
+      display: grid;
+      grid-template-columns: 2fr 1fr repeat(3, auto) 1fr;
+      align-items: center; 
+      gap: 0.6rem; 
+      padding: 1rem; 
+      border-radius: 8px; 
+      margin-bottom: 1rem; 
+    }
+
+    .vehicle-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .vehicle-selector label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .vehicle-selector label svg {
+      width: 16px;
+      height: 16px;
+      color: #a78bfa;
+    }
+
+    .vehicle-dropdown {
+      width: 100%;
+      padding: 0.6rem;
+      border-radius: 6px;
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      background: rgba(30, 41, 59, 0.6);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .vehicle-dropdown:focus {
+      outline: none;
+      border-color: rgba(167, 139, 250, 0.6);
+      background: rgba(30, 41, 59, 0.8);
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+    }
+
+    .vehicle-dropdown:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .vehicle-dropdown option {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .simulate-button {
+      display: flex;
+      align-items: center;
+    }
+
+    .simulate-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+      color: white !important;
+      padding: 0.6rem 1rem !important;
+      font-size: 0.8rem !important;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .simulate-btn:hover:not(:disabled) {
+      box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6) !important;
+    }
+
     .control-btn { padding: 0.4rem 0.8rem; border-radius: 6px; border: none; background: rgba(167, 139, 250, 0.2); color: #a78bfa; font-weight: 600; font-size: 0.7rem; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; transition: all 0.3s ease; border: 1px solid rgba(167, 139, 250, 0.3); }
     .control-btn:hover:not(:disabled) { background: rgba(167, 139, 250, 0.3); transform: translateY(-1px); }
     .control-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -449,12 +558,92 @@ export class ConsoleComponent implements OnInit, OnDestroy {
   loading = true;
   pendingVehicles: Vehicle[] = [];
   approvingIds = new Set<number>();
+  allVehicles: Vehicle[] = [];
+  selectedVehicleId: number | null = null;
 
   constructor(private telemetryService: TelemetryService) {}
 
   ngOnInit(): void {
     this.loadPendingVehicles();
-    this.loadConsoleData();
+    this.loadAllVehicles();
+  }
+
+  loadAllVehicles(): void {
+    console.log('Console: Loading all vehicles for dropdown...');
+    this.telemetryService.getVehicles().subscribe({
+      next: (vehicles) => {
+        this.allVehicles = vehicles;
+        this.loading = false;
+        console.log('Console: Loaded vehicles:', vehicles.length);
+      },
+      error: (error) => {
+        console.error('Console: Error loading vehicles', error);
+        this.loading = false;
+      }
+    });
+  }
+
+  onVehicleSelect(): void {
+    console.log('Console: Vehicle selected:', this.selectedVehicleId);
+  }
+
+  simulateSelectedVehicle(): void {
+    if (!this.selectedVehicleId) {
+      alert('Please select a vehicle first!');
+      return;
+    }
+
+    const selectedVehicle = this.allVehicles.find(v => v.id === this.selectedVehicleId);
+    if (!selectedVehicle) {
+      alert('Selected vehicle not found!');
+      return;
+    }
+
+    this.loading = true;
+    this.resetReplay();
+    this.journeyData = {}; // Clear previous simulation
+
+    console.log('Console: Simulating vehicle:', selectedVehicle.name);
+
+    this.telemetryService.getReadingsByVehicle(this.selectedVehicleId).subscribe({
+      next: (readings) => {
+        console.log(`Console: Loaded ${readings.length} readings for ${selectedVehicle.name}`);
+
+        if (readings.length === 0) {
+          alert(`No telemetry data found for ${selectedVehicle.name}. Please generate data first in the Admin panel.`);
+          this.loading = false;
+          return;
+        }
+
+        this.journeyData[this.selectedVehicleId!] = {
+          vehicleId: this.selectedVehicleId!,
+          vehicleName: selectedVehicle.name,
+          vehicleModel: selectedVehicle.model,
+          vehicleType: selectedVehicle.type || 'Unknown',
+          readings: readings.map(r => ({
+            timestamp: r.timestamp,
+            latitude: r.latitude || 0,
+            longitude: r.longitude || 0,
+            speed: r.speed,
+            engineTemp: r.engineTemp,
+            fuelLevel: r.fuelLevel,
+            rpm: r.rpm
+          }))
+        };
+
+        this.loading = false;
+        console.log('Console: Simulation data ready for', selectedVehicle.name);
+      },
+      error: (error) => {
+        console.error('Console: Error loading readings', error);
+        alert('Failed to load vehicle data. Please try again.');
+        this.loading = false;
+      }
+    });
+  }
+
+  hasJourneyData(): boolean {
+    return Object.keys(this.journeyData).length > 0;
   }
 
   loadPendingVehicles(): void {
@@ -486,77 +675,10 @@ export class ConsoleComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadConsoleData(): void {
-    this.loading = true;
-    console.log('Loading console data...');
-
-    this.telemetryService.getVehicles().subscribe({
-      next: (allVehicles) => {
-        if (allVehicles.length === 0) {
-          console.log('No vehicles found');
-          this.loading = false;
-          return;
-        }
-
-        console.log('Found vehicles:', allVehicles.length);
-
-        // Get random 3 vehicles
-        const shuffled = [...allVehicles].sort(() => 0.5 - Math.random());
-        const selectedVehicles = shuffled.slice(0, 3);
-
-        console.log('Selected vehicles:', selectedVehicles.map(v => v.name));
-
-        // Load readings for each vehicle
-        let loadedCount = 0;
-        selectedVehicles.forEach(vehicle => {
-          this.telemetryService.getReadingsByVehicle(vehicle.id).subscribe({
-            next: (readings) => {
-              console.log(`Loaded ${readings.length} readings for ${vehicle.name}`);
-
-              if (readings.length > 0) {
-                this.journeyData[vehicle.id] = {
-                  vehicleId: vehicle.id,
-                  vehicleName: vehicle.name,
-                  vehicleModel: vehicle.model,
-                  vehicleType: vehicle.type || 'Unknown',
-                  readings: readings.map(r => ({
-                    timestamp: r.timestamp,
-                    latitude: r.latitude || 0,
-                    longitude: r.longitude || 0,
-                    speed: r.speed,
-                    engineTemp: r.engineTemp,
-                    fuelLevel: r.fuelLevel,
-                    rpm: r.rpm
-                  }))
-                };
-              }
-
-              loadedCount++;
-              if (loadedCount === selectedVehicles.length) {
-                console.log('All vehicle data loaded, journey data keys:', Object.keys(this.journeyData));
-                this.loading = false;
-              }
-            },
-            error: (error) => {
-              console.error('Error loading readings for vehicle', error);
-              loadedCount++;
-              if (loadedCount === selectedVehicles.length) {
-                this.loading = false;
-              }
-            }
-          });
-        });
-      },
-      error: (error) => {
-        console.error('Error loading vehicles', error);
-        this.loading = false;
-      }
-    });
-  }
-
-  createJourneyFromReadings(vehicles: any[]): void {
-    // This method is no longer needed but keeping for compatibility
-  }
+  // OLD METHOD - No longer used, replaced by simulateSelectedVehicle
+  // loadConsoleData(): void {
+  //   ... (removed to avoid confusion)
+  // }
 
   ngOnDestroy(): void {
     this.pauseReplay();

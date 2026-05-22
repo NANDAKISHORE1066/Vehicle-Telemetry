@@ -79,6 +79,29 @@ body.light-theme {
   --card-border: rgba(0, 0, 0, 0.08);
   --input-bg: #ffffff;
   --input-border: rgba(59, 130, 246, 0.3);
+  color: #0f172a;
+}
+
+/* Light Theme Text Colors */
+.light-theme h1,
+.light-theme h2,
+.light-theme h3,
+.light-theme h4,
+.light-theme h5,
+.light-theme h6,
+.light-theme p,
+.light-theme span,
+.light-theme div,
+.light-theme label {
+  color: #0f172a;
+}
+
+.light-theme .text-secondary {
+  color: #475569 !important;
+}
+
+.light-theme .text-tertiary {
+  color: #64748b !important;
 }
 
 body.light-theme::before {
@@ -502,3 +525,233 @@ a:focus {
     text-align: center;
   }
 }
+
+/* ============================================
+   COMPREHENSIVE LIGHT THEME TEXT COLOR FIXES
+   ============================================ */
+
+/* Light Theme - Global Text Color Overrides */
+.light-theme h1,
+.light-theme h2,
+.light-theme h3,
+.light-theme h4,
+.light-theme h5,
+.light-theme h6 {
+  color: #0f172a !important;
+}
+
+.light-theme p,
+.light-theme span:not(.highlight-speed):not(.highlight-temp),
+.light-theme div:not(.terminal-body):not(.no-data),
+.light-theme label,
+.light-theme td,
+.light-theme th {
+  color: #1e293b !important;
+}
+
+/* Light Theme - Specific Element Colors */
+.light-theme .page-header h2 {
+  color: #0f172a !important;
+}
+
+.light-theme .page-header p {
+  color: #475569 !important;
+}
+
+.light-theme .stat-label,
+.light-theme .metric-label,
+.light-theme .card-header h3,
+.light-theme .section-title {
+  color: #1e293b !important;
+}
+
+.light-theme .stat-value,
+.light-theme .metric-value {
+  color: #0f172a !important;
+}
+
+.light-theme .vehicle-name,
+.light-theme .vehicle-model,
+.light-theme .vehicle-info p {
+  color: #0f172a !important;
+}
+
+.light-theme .empty-state p,
+.light-theme .empty-hint {
+  color: #64748b !important;
+}
+
+/* Terminal text colors in light mode */
+.light-theme .terminal-title {
+  color: #475569 !important;
+}
+
+.light-theme .terminal-body {
+  background: #f8fafc !important;
+}
+
+.light-theme .terminal-line .label {
+  color: #64748b !important;
+}
+
+.light-theme .terminal-line .value {
+  color: #0f172a !important;
+}
+
+.light-theme .terminal-line .prompt {
+  color: #10b981 !important;
+}
+
+/* Form inputs in light mode */
+.light-theme input,
+.light-theme select,
+.light-theme textarea {
+  color: #0f172a !important;
+  background: #ffffff !important;
+  border-color: rgba(0, 0, 0, 0.2) !important;
+}
+
+.light-theme input::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Table text in light mode */
+.light-theme .table-header,
+.light-theme .table-row {
+  color: #0f172a !important;
+}
+
+.light-theme .col-name,
+.light-theme .col-model,
+.light-theme .col-type,
+.light-theme .col-reg,
+.light-theme .col-actions {
+  color: #0f172a !important;
+}
+
+/* Progress and status text */
+.light-theme .progress-info,
+.light-theme .progress-label,
+.light-theme .status-text {
+  color: #475569 !important;
+}
+
+/* Badge and tag colors */
+.light-theme .badge,
+.light-theme .type-badge,
+.light-theme .role-badge {
+  color: #1e293b !important;
+}
+
+/* Menu and navigation text */
+.light-theme .menu-label {
+  color: #1e293b !important;
+}
+
+.light-theme .menu-item {
+  color: #475569 !important;
+}
+
+.light-theme .menu-item:hover {
+  color: #0f172a !important;
+}
+
+.light-theme .menu-item.active {
+  color: #3b82f6 !important;
+}
+
+/* Card and panel text */
+.light-theme .card-header,
+.light-theme .panel-header {
+  color: #0f172a !important;
+}
+
+.light-theme .card-body,
+.light-theme .panel-body {
+  color: #1e293b !important;
+}
+
+/* Secondary text colors */
+.light-theme .text-muted,
+.light-theme .text-secondary {
+  color: #64748b !important;
+}
+
+/* Link colors */
+.light-theme a {
+  color: #3b82f6 !important;
+}
+
+.light-theme a:hover {
+  color: #2563eb !important;
+}
+
+/* Console specific */
+.light-theme .vehicle-dropdown {
+  color: #0f172a !important;
+  background: #ffffff !important;
+}
+
+.light-theme .vehicle-dropdown option {
+  color: #0f172a !important;
+  background: #ffffff !important;
+}
+
+/* User info and stats */
+.light-theme .username,
+.light-theme .user-details {
+  color: #0f172a !important;
+}
+
+.light-theme .stat-icon,
+.light-theme .metric-icon {
+  color: #3b82f6 !important;
+}
+
+/* Button text */
+.light-theme button:not(.btn-auth):not(.btn-primary) {
+  color: #0f172a !important;
+}
+
+/* Overview and dashboard specific */
+.light-theme .stat-change {
+  color: #64748b !important;
+}
+
+.light-theme .stat-change.positive {
+  color: #10b981 !important;
+}
+
+.light-theme .stat-change.warning {
+  color: #f59e0b !important;
+}
+
+/* Chart labels */
+.light-theme .chart-title,
+.light-theme .chart-label {
+  color: #0f172a !important;
+}
+
+/* Admin panel */
+.light-theme .admin-card h3 {
+  color: #0f172a !important;
+}
+
+.light-theme .form-group label {
+  color: #1e293b !important;
+}
+
+.light-theme .message {
+  color: #0f172a !important;
+}
+
+/* Journey and analytics */
+.light-theme .journey-card,
+.light-theme .analytics-card {
+  color: #0f172a !important;
+}
+
+.light-theme .metric-title {
+  color: #475569 !important;
+}
+

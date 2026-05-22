@@ -9,56 +9,35 @@ namespace TelemetryAPI.Controllers;
 [ApiController]
 public class VehiclesController(AppDbContext context) : ControllerBase
 {
-    /// <summary>
-    /// Get all vehicles with optional pagination (Admin and User can view)
-    /// </summary>
+   
     [HttpGet]
     public async Task<ActionResult<object>> GetVehicles(
-        [FromQuery] int page = 1, 
-        [FromQuery] int pageSize = 10,
-        [FromQuery] bool paginate = false)
+        [FromQuery] int? userId = null,
+        [FromQuery] string? role = null)
     {
-        if (!paginate)
+        IQueryable<Vehicle> query = context.Vehicles.AsNoTracking();
+
+        
+        if (role == "User" && userId.HasValue)
         {
-            // Return all vehicles (backward compatibility) - no navigation properties to avoid cycles
-            var allVehicles = await context.Vehicles
-                .AsNoTracking()
-                .OrderByDescending(v => v.CreatedAt)
-                .ToListAsync();
-            return Ok(allVehicles);
+          
+            query = query.Where(v => v.UserId == userId.Value);
         }
+       
 
-        // Paginated response
-        var totalCount = await context.Vehicles.CountAsync();
-        var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
-
-        var vehicles = await context.Vehicles
-            .AsNoTracking()
+        var vehicles = await query
             .OrderByDescending(v => v.CreatedAt)
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
             .ToListAsync();
 
-        return Ok(new
-        {
-            vehicles,
-            pagination = new
-            {
-                currentPage = page,
-                pageSize,
-                totalCount,
-                totalPages,
-                hasNextPage = page < totalPages,
-                hasPreviousPage = page > 1
-            }
-        });
+        return Ok(vehicles);
     }
 
-    /// <summary>
-    /// Get vehicle by ID (Admin and User can view)
-    /// </summary>
+    
     [HttpGet("{id}")]
-    public async Task<ActionResult<Vehicle>> GetVehicle(int id)
+    public async Task<ActionResult<Vehicle>> GetVehicle(
+        int id, 
+        [FromQuery] int? userId = null,
+        [FromQuery] string? role = null)
     {
         var vehicle = await context.Vehicles
             .AsNoTracking()
@@ -69,34 +48,80 @@ public class VehiclesController(AppDbContext context) : ControllerBase
             return NotFound();
         }
 
+        // Check ownership for users
+        if (role == "User" && vehicle.UserId != userId)
+        {
+            return Forbid();
+        }
+
         return vehicle;
     }
 
-    /// <summary>
-    /// Create a new vehicle (Admin only)
-    /// </summary>
+   
     [HttpPost]
-    public async Task<ActionResult<Vehicle>> CreateVehicle(Vehicle vehicle)
+    public async Task<ActionResult<Vehicle>> CreateVehicle(
+        Vehicle vehicle,
+        [FromQuery] int? userId = null,
+        [FromQuery] string? role = null)
     {
         vehicle.Id = 0; // Ensure Id is 0 for identity column
+
+        if (role == "User" && userId.HasValue)
+        {
+            // Check user's vehicle count limit (3 max)
+            var userVehicleCount = await context.Vehicles
+                .CountAsync(v => v.UserId == userId.Value);
+
+            if (userVehicleCount >= 3)
+            {
+                return BadRequest(new { message = "You can only register up to 3 vehicles." });
+            }
+
+            // Set the owner and mark as pending approval
+            vehicle.UserId = userId.Value;
+            vehicle.IsApproved = false;
+        }
+        else if (role == "Admin")
+        {
+            // Admin vehicles have no owner (system vehicles) and are auto-approved
+            vehicle.UserId = null;
+            vehicle.IsApproved = true;
+        }
+
         context.Vehicles.Add(vehicle);
         await context.SaveChangesAsync();
 
-        return CreatedAtAction(nameof(GetVehicle), new { id = vehicle.Id }, vehicle);
+        return CreatedAtAction(nameof(GetVehicle), new { id = vehicle.Id, userId, role }, vehicle);
     }
 
-    /// <summary>
-    /// Update a vehicle (Admin only)
-    /// </summary>
+    
     [HttpPut("{id}")]
-    public async Task<IActionResult> UpdateVehicle(int id, Vehicle vehicle)
+    public async Task<IActionResult> UpdateVehicle(
+        int id, 
+        Vehicle vehicle,
+        [FromQuery] int? userId = null,
+        [FromQuery] string? role = null)
     {
         if (id != vehicle.Id)
         {
             return BadRequest();
         }
 
-        context.Entry(vehicle).State = EntityState.Modified;
+        var existingVehicle = await context.Vehicles.FindAsync(id);
+        if (existingVehicle == null)
+        {
+            return NotFound();
+        }
+
+        // Check ownership for users
+        if (role == "User" && existingVehicle.UserId != userId)
+        {
+            return Forbid();
+        }
+
+        existingVehicle.Name = vehicle.Name;
+        existingVehicle.Model = vehicle.Model;
+        existingVehicle.Type = vehicle.Type;
 
         try
         {
@@ -118,15 +143,78 @@ public class VehiclesController(AppDbContext context) : ControllerBase
     }
 
     /// <summary>
-    /// Delete a vehicle (Admin only)
+    /// Get pending vehicles awaiting admin approval (Admin only)
+    /// </summary>
+    [HttpGet("pending")]
+    public async Task<ActionResult<IEnumerable<Vehicle>>> GetPendingVehicles(
+        [FromQuery] string? role = null)
+    {
+        // Only admins can see pending vehicles
+        if (role != "Admin")
+        {
+            return Forbid();
+        }
+
+        var pendingVehicles = await context.Vehicles
+            .AsNoTracking()
+            .Where(v => !v.IsApproved && v.UserId != null) // Only user-owned vehicles need approval
+            .Include(v => v.Owner) // Include owner info
+            .OrderByDescending(v => v.CreatedAt)
+            .ToListAsync();
+
+        return Ok(pendingVehicles);
+    }
+
+    /// <summary>
+    /// Approve a vehicle (Admin only)
+    /// </summary>
+    [HttpPut("{id}/approve")]
+    public async Task<IActionResult> ApproveVehicle(
+        int id,
+        [FromQuery] string? role = null)
+    {
+        // Only admins can approve vehicles
+        if (role != "Admin")
+        {
+            return Forbid();
+        }
+
+        var vehicle = await context.Vehicles.FindAsync(id);
+        if (vehicle == null)
+        {
+            return NotFound(new { message = "Vehicle not found" });
+        }
+
+        if (vehicle.IsApproved)
+        {
+            return BadRequest(new { message = "Vehicle is already approved" });
+        }
+
+        vehicle.IsApproved = true;
+        await context.SaveChangesAsync();
+
+        return Ok(new { message = "Vehicle approved successfully", vehicle });
+    }
+
+    /// <summary>
+    /// Delete a vehicle - Users can delete their own, Admins can delete any
     /// </summary>
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteVehicle(int id)
+    public async Task<IActionResult> DeleteVehicle(
+        int id,
+        [FromQuery] int? userId = null,
+        [FromQuery] string? role = null)
     {
         var vehicle = await context.Vehicles.FindAsync(id);
         if (vehicle == null)
         {
             return NotFound();
+        }
+
+        // Check ownership for users
+        if (role == "User" && vehicle.UserId != userId)
+        {
+            return Forbid();
         }
 
         context.Vehicles.Remove(vehicle);

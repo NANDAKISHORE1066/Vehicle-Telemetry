@@ -75,18 +75,21 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// Serve static files (HTML, CSS, JS)
-app.UseDefaultFiles();
-app.UseStaticFiles();
-
 // Enable CORS
 app.UseCors("AllowFrontend");
+
+// Enable serving static files from wwwroot
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Fallback to index.html for client-side routing (Angular/React/Vue)
+app.MapFallbackToFile("index.html");
 
 // Apply migrations and seed data automatically on startup
 using (var scope = app.Services.CreateScope())

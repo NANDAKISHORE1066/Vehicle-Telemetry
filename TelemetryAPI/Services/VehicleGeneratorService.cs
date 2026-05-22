@@ -169,4 +169,59 @@ public class VehicleGeneratorService
         var count = await GetCurrentVehicleCountAsync();
         return count < MAX_VEHICLES;
     }
+
+    /// <summary>
+    /// Generate telemetry readings for a specific vehicle
+    /// </summary>
+    public async Task<(bool success, string message)> GenerateReadingsForVehicleAsync(int vehicleId, int count)
+    {
+        // Check if vehicle exists
+        var vehicle = await _context.Vehicles.FindAsync(vehicleId);
+        if (vehicle == null)
+        {
+            return (false, $"Vehicle with ID {vehicleId} not found");
+        }
+
+        var readings = new List<VehicleReading>();
+        double cumulativeDistance = 0;
+
+        // Get last reading distance if exists
+        var lastReading = await _context.VehicleReadings
+            .Where(r => r.VehicleId == vehicleId)
+            .OrderByDescending(r => r.Timestamp)
+            .FirstOrDefaultAsync();
+
+        if (lastReading != null && lastReading.Distance.HasValue)
+        {
+            cumulativeDistance = lastReading.Distance.Value;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            var timestamp = DateTime.UtcNow.AddMinutes(-count + i);
+            var speed = GenerateRealisticSpeed(vehicle.Type);
+
+            // Calculate distance increment
+            var distanceIncrement = (speed / 60.0) * 1000; // meters in 1 minute
+            cumulativeDistance += distanceIncrement;
+
+            readings.Add(new VehicleReading
+            {
+                VehicleId = vehicleId,
+                Speed = speed,
+                EngineTemp = _random.Next(70, 110),
+                FuelLevel = _random.Next(20, 100),
+                RPM = GenerateRealisticRPM(vehicle.Type, speed),
+                Distance = Math.Round(cumulativeDistance, 2),
+                Latitude = 37.7749 + (_random.NextDouble() - 0.5) * 0.5,
+                Longitude = -122.4194 + (_random.NextDouble() - 0.5) * 0.5,
+                Timestamp = timestamp
+            });
+        }
+
+        _context.VehicleReadings.AddRange(readings);
+        await _context.SaveChangesAsync();
+
+        return (true, $"Generated {count} readings for vehicle {vehicle.Name}");
+    }
 }

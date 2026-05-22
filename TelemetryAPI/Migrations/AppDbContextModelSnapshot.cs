@@ -110,6 +110,9 @@ namespace TelemetryAPI.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Model")
                         .HasColumnType("nvarchar(max)");
 
@@ -122,7 +125,12 @@ namespace TelemetryAPI.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Vehicles");
                 });
@@ -169,6 +177,15 @@ namespace TelemetryAPI.Migrations
                     b.ToTable("VehicleReadings");
                 });
 
+            modelBuilder.Entity("TelemetryAPI.Models.Vehicle", b =>
+                {
+                    b.HasOne("TelemetryAPI.Models.User", "Owner")
+                        .WithMany("Vehicles")
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("Owner");
+                });
+
             modelBuilder.Entity("TelemetryAPI.Models.VehicleReading", b =>
                 {
                     b.HasOne("TelemetryAPI.Models.Vehicle", "Vehicle")
@@ -178,6 +195,11 @@ namespace TelemetryAPI.Migrations
                         .IsRequired();
 
                     b.Navigation("Vehicle");
+                });
+
+            modelBuilder.Entity("TelemetryAPI.Models.User", b =>
+                {
+                    b.Navigation("Vehicles");
                 });
 
             modelBuilder.Entity("TelemetryAPI.Models.Vehicle", b =>

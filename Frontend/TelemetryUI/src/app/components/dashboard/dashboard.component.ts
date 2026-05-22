@@ -1,7 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TelemetryService } from '../../services/telemetry.service';
-import { Vehicle, VehicleReading } from '../../models/telemetry.models';
+import { 
+  Vehicle, 
+  VehicleReading, 
+  TopSpeedVehicle, 
+  HourlyTemp, 
+  HighPerformanceVehicle,
+  VehicleJourney 
+} from '../../models/telemetry.models';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration, ChartType } from 'chart.js';
 
@@ -18,6 +25,15 @@ export class DashboardComponent implements OnInit {
   selectedVehicle: Vehicle | null = null;
   loading = true;
   error: string | null = null;
+
+  // Analytics data
+  topSpeedVehicles: TopSpeedVehicle[] = [];
+  hourlyTemps: HourlyTemp[] = [];
+  highPerformanceVehicles: HighPerformanceVehicle[] = [];
+  journeyData: { [key: number]: VehicleJourney } = {};
+  replayActive = false;
+  replayIndex = 0;
+  replayInterval: any;
 
   // Stats
   totalVehicles = 0;
@@ -84,10 +100,39 @@ export class DashboardComponent implements OnInit {
 
   timeSpeedChartType: ChartType = 'line';
 
+  // Hourly Temperature Chart
+  hourlyTempChartData: ChartConfiguration['data'] = {
+    datasets: [{
+      data: [],
+      label: 'Average Temperature per Hour',
+      backgroundColor: 'rgba(239, 68, 68, 0.2)',
+      borderColor: 'rgba(239, 68, 68, 1)',
+      fill: true,
+      tension: 0.4
+    }],
+    labels: []
+  };
+
+  hourlyTempChartOptions: ChartConfiguration['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, position: 'top' },
+      title: { display: true, text: 'Average Engine Temperature per Hour' }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Hour of Day' } },
+      y: { title: { display: true, text: 'Temperature (°C)' } }
+    }
+  };
+
+  hourlyTempChartType: ChartType = 'line';
+
   constructor(private telemetryService: TelemetryService) {}
 
   ngOnInit(): void {
     this.loadData();
+    this.loadAnalytics();
   }
 
   loadData(): void {
@@ -109,6 +154,55 @@ export class DashboardComponent implements OnInit {
         this.error = 'Failed to load vehicles';
         this.loading = false;
         console.error(error);
+      }
+    });
+  }
+
+  loadAnalytics(): void {
+    // Load top speed vehicles
+    this.telemetryService.getTopSpeedToday().subscribe({
+      next: (data) => {
+        this.topSpeedVehicles = data;
+      },
+      error: (error) => {
+        console.error('Failed to load top speed data', error);
+      }
+    });
+
+    // Load hourly temperature data
+    this.telemetryService.getAvgTempPerHour().subscribe({
+      next: (data) => {
+        this.hourlyTemps = data;
+        this.updateHourlyTempChart();
+      },
+      error: (error) => {
+        console.error('Failed to load hourly temp data', error);
+      }
+    });
+
+    // Load high performance vehicles
+    this.telemetryService.getHighPerformanceVehicles(3).subscribe({
+      next: (data) => {
+        this.highPerformanceVehicles = data;
+        // Load journey data for these vehicles
+        if (data.length > 0) {
+          const vehicleIds = data.map(v => v.vehicleId);
+          this.loadJourneyData(vehicleIds);
+        }
+      },
+      error: (error) => {
+        console.error('Failed to load high performance vehicles', error);
+      }
+    });
+  }
+
+  loadJourneyData(vehicleIds: number[]): void {
+    this.telemetryService.getConsoleReplay(vehicleIds).subscribe({
+      next: (data) => {
+        this.journeyData = data;
+      },
+      error: (error) => {
+        console.error('Failed to load journey data', error);
       }
     });
   }
@@ -189,6 +283,66 @@ export class DashboardComponent implements OnInit {
       }],
       labels: timeLabels
     };
+  }
+
+  updateHourlyTempChart(): void {
+    const sortedTemps = [...this.hourlyTemps].sort((a, b) => a.hour - b.hour);
+    const hours = sortedTemps.map(t => `${t.hour}:00`);
+    const temps = sortedTemps.map(t => t.averageTemp);
+
+    this.hourlyTempChartData = {
+      datasets: [{
+        data: temps,
+        label: 'Average Temperature per Hour',
+        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+        borderColor: 'rgba(239, 68, 68, 1)',
+        fill: true,
+        tension: 0.4
+      }],
+      labels: hours
+    };
+  }
+
+  startReplay(): void {
+    if (Object.keys(this.journeyData).length === 0) return;
+
+    this.replayActive = true;
+    this.replayIndex = 0;
+
+    // Find the maximum number of readings across all vehicles
+    const maxReadings = Math.max(...Object.values(this.journeyData).map(j => j.readings.length));
+
+    this.replayInterval = setInterval(() => {
+      this.replayIndex++;
+      if (this.replayIndex >= maxReadings) {
+        this.stopReplay();
+      }
+    }, 1000); // 1 second per reading
+  }
+
+  stopReplay(): void {
+    this.replayActive = false;
+    if (this.replayInterval) {
+      clearInterval(this.replayInterval);
+      this.replayInterval = null;
+    }
+  }
+
+  resetReplay(): void {
+    this.stopReplay();
+    this.replayIndex = 0;
+  }
+
+  getReplayReading(vehicleId: number): any {
+    const journey = this.journeyData[vehicleId];
+    if (!journey || this.replayIndex >= journey.readings.length) {
+      return null;
+    }
+    return journey.readings[this.replayIndex];
+  }
+
+  getJourneyDataArray(): VehicleJourney[] {
+    return Object.values(this.journeyData);
   }
 
   getLatestReading(): VehicleReading | null {

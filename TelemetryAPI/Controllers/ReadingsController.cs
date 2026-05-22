@@ -10,15 +10,28 @@ namespace TelemetryAPI.Controllers;
 public class ReadingsController(AppDbContext context) : ControllerBase
 {
     /// <summary>
-    /// Get all readings (Admin and User can view)
+    /// Get all readings - Users see only their vehicles' readings
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<VehicleReading>>> GetReadings()
+    public async Task<ActionResult<IEnumerable<VehicleReading>>> GetReadings(
+        [FromQuery] int? userId = null,
+        [FromQuery] string? role = null)
     {
-        // Don't include Vehicle to avoid circular reference
-        return await context.VehicleReadings
-            .AsNoTracking()
-            .ToListAsync();
+        IQueryable<VehicleReading> query = context.VehicleReadings.AsNoTracking();
+
+        if (role == "User" && userId.HasValue)
+        {
+            // Get user's vehicle IDs
+            var userVehicleIds = await context.Vehicles
+                .Where(v => v.UserId == userId.Value)
+                .Select(v => v.Id)
+                .ToListAsync();
+
+            // Filter readings to only user's vehicles
+            query = query.Where(r => userVehicleIds.Contains(r.VehicleId));
+        }
+
+        return await query.ToListAsync();
     }
 
     /// <summary>
@@ -40,11 +53,24 @@ public class ReadingsController(AppDbContext context) : ControllerBase
     }
 
     /// <summary>
-    /// Get readings by vehicle ID (Admin and User can view)
+    /// Get readings by vehicle ID - Users can only access their own vehicles' readings
     /// </summary>
     [HttpGet("vehicle/{vehicleId}")]
-    public async Task<ActionResult<IEnumerable<VehicleReading>>> GetReadingsByVehicle(int vehicleId)
+    public async Task<ActionResult<IEnumerable<VehicleReading>>> GetReadingsByVehicle(
+        int vehicleId,
+        [FromQuery] int? userId = null,
+        [FromQuery] string? role = null)
     {
+        // Check vehicle ownership for users
+        if (role == "User" && userId.HasValue)
+        {
+            var vehicle = await context.Vehicles.FindAsync(vehicleId);
+            if (vehicle == null || vehicle.UserId != userId.Value)
+            {
+                return Forbid();
+            }
+        }
+
         return await context.VehicleReadings
             .Where(r => r.VehicleId == vehicleId)
             .AsNoTracking()

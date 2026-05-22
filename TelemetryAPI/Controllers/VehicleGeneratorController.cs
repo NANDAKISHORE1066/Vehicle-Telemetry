@@ -76,4 +76,41 @@ public class VehicleGeneratorController : ControllerBase
             return StatusCode(500, new { message = "Error getting status", error = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Generate telemetry readings for a specific vehicle (Admin only - for user vehicles)
+    /// </summary>
+    [HttpPost("generate-readings/{vehicleId}")]
+    public async Task<ActionResult> GenerateReadingsForVehicle(int vehicleId, [FromQuery] int count = 100)
+    {
+        if (count < 1 || count > 1000)
+        {
+            return BadRequest(new { message = "Count must be between 1 and 1000" });
+        }
+
+        try
+        {
+            var result = await _generatorService.GenerateReadingsForVehicleAsync(vehicleId, count);
+
+            if (!result.success)
+            {
+                return NotFound(new { message = result.message });
+            }
+
+            _logger.LogInformation("Generated {Count} readings for vehicle {VehicleId}", count, vehicleId);
+
+            return Ok(new
+            {
+                success = true,
+                message = $"Generated {count} readings for vehicle {vehicleId}",
+                vehicleId,
+                readingsCount = count
+            });
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating readings for vehicle {VehicleId}", vehicleId);
+            return StatusCode(500, new { message = "Error generating readings", error = ex.Message });
+        }
+    }
 }

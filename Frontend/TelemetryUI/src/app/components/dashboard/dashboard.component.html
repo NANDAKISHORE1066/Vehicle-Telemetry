@@ -32,6 +32,39 @@
     </div>
   </div>
 
+  <!-- Top 5 Vehicles by Peak Speed Today -->
+  <div class="card" *ngIf="topSpeedVehicles.length > 0">
+    <div class="card-header">
+      <h2 class="card-title">🏆 Top 5 Vehicles by Peak Speed Today</h2>
+    </div>
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Vehicle Name</th>
+            <th>Model</th>
+            <th>Peak Speed (km/h)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let vehicle of topSpeedVehicles; let i = index">
+            <td>
+              <span class="rank-badge" [class.rank-1]="i === 0" [class.rank-2]="i === 1" [class.rank-3]="i === 2">
+                #{{ i + 1 }}
+              </span>
+            </td>
+            <td>{{ vehicle.vehicleName }}</td>
+            <td>{{ vehicle.vehicleModel }}</td>
+            <td>
+              <span class="speed-badge">{{ vehicle.peakSpeed?.toFixed(1) || 'N/A' }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- Loading State -->
   <div *ngIf="loading" class="loading">
     <div class="spinner"></div>
@@ -121,6 +154,142 @@
           [options]="timeSpeedChartOptions"
           [type]="timeSpeedChartType">
         </canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Average Engine Temperature per Hour -->
+  <div class="card" *ngIf="hourlyTemps.length > 0">
+    <div class="card-header">
+      <h2 class="card-title">🌡️ Average Engine Temperature per Hour (Today)</h2>
+    </div>
+    <div class="chart-container">
+      <canvas baseChart
+        [data]="hourlyTempChartData"
+        [options]="hourlyTempChartOptions"
+        [type]="hourlyTempChartType">
+      </canvas>
+    </div>
+  </div>
+
+  <!-- Journey Visualization for High-Performance Vehicles -->
+  <div class="card" *ngIf="highPerformanceVehicles.length > 0">
+    <div class="card-header">
+      <h2 class="card-title">🗺️ Journey of 3 High-Performance Vehicles</h2>
+      <span class="badge badge-info">High Speed & High Temperature</span>
+    </div>
+
+    <div class="performance-grid">
+      <div class="performance-card" *ngFor="let vehicle of highPerformanceVehicles">
+        <div class="performance-header">
+          <h3>{{ vehicle.vehicleName }}</h3>
+          <span class="model-badge">{{ vehicle.vehicleModel }}</span>
+        </div>
+        <div class="performance-stats">
+          <div class="stat-item">
+            <span class="stat-label">Avg Speed</span>
+            <span class="stat-value-small">{{ vehicle.avgSpeed?.toFixed(1) }} km/h</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Max Speed</span>
+            <span class="stat-value-small">{{ vehicle.maxSpeed?.toFixed(1) }} km/h</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Avg Temp</span>
+            <span class="stat-value-small">{{ vehicle.avgTemp?.toFixed(1) }} °C</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Max Temp</span>
+            <span class="stat-value-small">{{ vehicle.maxTemp?.toFixed(1) }} °C</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Performance Score</span>
+            <span class="stat-value-small performance-score">{{ vehicle.performanceScore?.toFixed(2) }}</span>
+          </div>
+        </div>
+
+        <!-- Journey Timeline -->
+        <div class="journey-timeline" *ngIf="journeyData[vehicle.vehicleId]">
+          <h4>Journey Timeline ({{ journeyData[vehicle.vehicleId].readings.length }} readings)</h4>
+          <div class="timeline-scroll">
+            <div class="timeline-item" *ngFor="let point of journeyData[vehicle.vehicleId].readings.slice(0, 10); let i = index">
+              <div class="timeline-marker">{{ i + 1 }}</div>
+              <div class="timeline-content">
+                <div class="timeline-time">{{ point.timestamp | date:'short' }}</div>
+                <div class="timeline-details">
+                  <span>📍 {{ point.latitude?.toFixed(4) }}, {{ point.longitude?.toFixed(4) }}</span>
+                  <span>⚡ {{ point.speed?.toFixed(1) || 'N/A' }} km/h</span>
+                  <span>🌡️ {{ point.engineTemp?.toFixed(1) || 'N/A' }} °C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Console Replay -->
+  <div class="card" *ngIf="getJourneyDataArray().length > 0">
+    <div class="card-header">
+      <h2 class="card-title">🎮 Console Replay - Sample Journey</h2>
+      <div class="replay-controls">
+        <button class="btn btn-primary" (click)="startReplay()" [disabled]="replayActive">
+          ▶️ Start
+        </button>
+        <button class="btn btn-secondary" (click)="stopReplay()" [disabled]="!replayActive">
+          ⏸️ Pause
+        </button>
+        <button class="btn btn-secondary" (click)="resetReplay()">
+          ⏹️ Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="replay-status" *ngIf="replayActive || replayIndex > 0">
+      <span class="status-badge">{{ replayActive ? '▶️ Playing' : '⏸️ Paused' }}</span>
+      <span class="replay-progress">Reading {{ replayIndex + 1 }}</span>
+    </div>
+
+    <div class="console-grid">
+      <div class="console-vehicle" *ngFor="let journey of getJourneyDataArray()">
+        <div class="console-header">
+          <h3>{{ journey.vehicleName }}</h3>
+          <span class="console-model">{{ journey.vehicleModel }}</span>
+        </div>
+
+        <div class="console-reading" *ngIf="getReplayReading(journey.vehicleId) as reading">
+          <div class="console-row">
+            <span class="console-label">⏰ Time:</span>
+            <span class="console-value">{{ reading.timestamp | date:'short' }}</span>
+          </div>
+          <div class="console-row">
+            <span class="console-label">📍 Position:</span>
+            <span class="console-value">{{ reading.latitude?.toFixed(4) }}, {{ reading.longitude?.toFixed(4) }}</span>
+          </div>
+          <div class="console-row">
+            <span class="console-label">⚡ Speed:</span>
+            <span class="console-value highlight-speed">{{ reading.speed?.toFixed(1) || 'N/A' }} km/h</span>
+          </div>
+          <div class="console-row">
+            <span class="console-label">🌡️ Engine Temp:</span>
+            <span class="console-value" [class.highlight-temp-high]="reading.engineTemp && reading.engineTemp > 95">
+              {{ reading.engineTemp?.toFixed(1) || 'N/A' }} °C
+            </span>
+          </div>
+          <div class="console-row" *ngIf="reading.fuelLevel">
+            <span class="console-label">⛽ Fuel:</span>
+            <span class="console-value">{{ reading.fuelLevel?.toFixed(1) }}%</span>
+          </div>
+          <div class="console-row" *ngIf="reading.rpm">
+            <span class="console-label">🔧 RPM:</span>
+            <span class="console-value">{{ reading.rpm?.toFixed(0) }}</span>
+          </div>
+        </div>
+
+        <div class="console-no-data" *ngIf="!getReplayReading(journey.vehicleId)">
+          <span>{{ replayIndex === 0 ? 'Press Start to begin replay' : 'No more data' }}</span>
+        </div>
       </div>
     </div>
   </div>

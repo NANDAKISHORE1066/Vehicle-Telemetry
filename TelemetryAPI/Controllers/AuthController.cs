@@ -8,9 +8,7 @@ namespace TelemetryAPI.Controllers;
 [ApiController]
 public class AuthController(AuthService authService, ILogger<AuthController> logger) : ControllerBase
 {
-    /// <summary>
-    /// Register a new user or admin (stored in SQL Server in separate tables)
-    /// </summary>
+    
     [HttpPost("register")]
     public async Task<ActionResult> Register([FromBody] RegisterRequest request)
     {
@@ -19,13 +17,13 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
             logger.LogInformation("Registration attempt for username: {Username}, role: {Role}", 
                 request.Username, request.Role);
 
-            // Validate role
+            
             if (request.Role != "Admin" && request.Role != "User")
             {
                 return BadRequest(new { message = "Role must be either 'Admin' or 'User'" });
             }
 
-            // Additional validation
+           
             if (request.Role == "User" && string.IsNullOrWhiteSpace(request.Email))
             {
                 return BadRequest(new { message = "Email is required for User registration" });
@@ -44,7 +42,7 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
                 return BadRequest(new { message = "Username already exists" });
             }
 
-            // Cast to BaseUser to access common properties
+
             var baseUser = result as TelemetryAPI.Models.BaseUser;
 
             if (result is TelemetryAPI.Models.Admin admin)
@@ -85,9 +83,7 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
         }
     }
 
-    /// <summary>
-    /// Login - validates credentials from SQL Server Users table
-    /// </summary>
+  
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login([FromBody] LoginRequest request)
     {
@@ -122,9 +118,7 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
         }
     }
 
-    /// <summary>
-    /// Get user or admin details from database
-    /// </summary>
+   
     [HttpGet("user/{userId}")]
     public async Task<ActionResult> GetUser(int userId)
     {

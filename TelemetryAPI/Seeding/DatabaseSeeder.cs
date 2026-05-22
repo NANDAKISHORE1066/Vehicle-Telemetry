@@ -10,6 +10,22 @@ public static class DatabaseSeeder
     {
         try
         {
+            // Fix for backward compatibility: Set existing system vehicles (UserId = null) to approved
+            var unapprovedSystemVehicles = await context.Vehicles
+                .Where(v => v.UserId == null && !v.IsApproved)
+                .ToListAsync();
+
+            if (unapprovedSystemVehicles.Any())
+            {
+                Console.WriteLine($"Setting {unapprovedSystemVehicles.Count} existing system vehicles to approved...");
+                foreach (var vehicle in unapprovedSystemVehicles)
+                {
+                    vehicle.IsApproved = true;
+                }
+                await context.SaveChangesAsync();
+                Console.WriteLine("✓ System vehicles approved for backward compatibility");
+            }
+
             // Check if data already exists
             var existingVehicleCount = await context.Vehicles.CountAsync();
             var existingReadingCount = await context.VehicleReadings.CountAsync();
@@ -39,35 +55,40 @@ public static class DatabaseSeeder
                     Name = "Bike-001",
                     Model = "Honda CBR",
                     Type = "Bike",
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    IsApproved = true // System vehicles auto-approved
                 },
                 new Vehicle
                 {
                     Name = "Car-001",
                     Model = "Tesla Model 3",
                     Type = "Car",
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    IsApproved = true
                 },
                 new Vehicle
                 {
                     Name = "Truck-001",
                     Model = "Ford F-150",
                     Type = "Truck",
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    IsApproved = true
                 },
                 new Vehicle
                 {
                     Name = "Bus-001",
                     Model = "Volvo 9700",
                     Type = "Bus",
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    IsApproved = true
                 },
                 new Vehicle
                 {
                     Name = "Van-001",
                     Model = "Ford Transit",
                     Type = "Van",
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    IsApproved = true
                 }
             };
 

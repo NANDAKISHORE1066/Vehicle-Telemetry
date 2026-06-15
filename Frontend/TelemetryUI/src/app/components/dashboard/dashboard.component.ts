@@ -309,7 +309,7 @@ export class DashboardComponent implements OnInit {
     this.replayActive = true;
     this.replayIndex = 0;
 
-    // Find the maximum number of readings across all vehicles
+   
     const maxReadings = Math.max(...Object.values(this.journeyData).map(j => j.readings.length));
 
     this.replayInterval = setInterval(() => {
@@ -317,7 +317,7 @@ export class DashboardComponent implements OnInit {
       if (this.replayIndex >= maxReadings) {
         this.stopReplay();
       }
-    }, 1000); // 1 second per reading
+    }, 1000); 
   }
 
   stopReplay(): void {

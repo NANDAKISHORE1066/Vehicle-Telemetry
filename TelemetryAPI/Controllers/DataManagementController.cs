@@ -23,9 +23,7 @@ public class DataManagementController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>
-    /// Get database statistics
-    /// </summary>
+    
     [HttpGet("stats")]
     public async Task<ActionResult> GetDatabaseStats()
     {
@@ -55,9 +53,7 @@ public class DataManagementController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Force re-seed the database with sample data
-    /// </summary>
+    
     [HttpPost("reseed")]
     public async Task<ActionResult> ReseedDatabase([FromQuery] bool clearExisting = false)
     {
@@ -72,7 +68,7 @@ public class DataManagementController : ControllerBase
                 _logger.LogInformation("Existing data cleared");
             }
 
-            // Check if vehicles already exist
+          
             var existingVehicleCount = await _context.Vehicles.CountAsync();
             if (existingVehicleCount > 0 && !clearExisting)
             {
@@ -85,7 +81,7 @@ public class DataManagementController : ControllerBase
 
             _logger.LogInformation("Starting database seeding...");
 
-            // Create 5 initial sample vehicles
+           
             var vehicles = new List<Vehicle>
             {
                 new Vehicle
@@ -129,7 +125,7 @@ public class DataManagementController : ControllerBase
             await _context.SaveChangesAsync();
             _logger.LogInformation("Created {Count} vehicles", vehicles.Count);
 
-            // Create sample readings for each vehicle
+           
             var random = new Random();
             var readings = new List<VehicleReading>();
 
@@ -171,12 +167,7 @@ public class DataManagementController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Generate additional readings for existing vehicles (with threshold limits)
-    /// </summary>
-    /// <param name="countPerVehicle">Number of readings to generate per vehicle</param>
-    /// <param name="adminUsername">Admin username for permission check (required to exceed threshold)</param>
-    /// <param name="bypassThreshold">Set to true to bypass threshold (requires admin permission)</param>
+   
     [HttpPost("generate-readings")]
     public async Task<ActionResult> GenerateReadings(
         [FromQuery] int countPerVehicle = 10,
@@ -198,7 +189,7 @@ public class DataManagementController : ControllerBase
 
             _logger.LogInformation("Found {VehicleCount} vehicles", vehicles.Count);
 
-            // Check current reading counts
+            
             var currentTotalReadings = await _context.VehicleReadings.CountAsync();
             var readingsPerVehicle = await _context.VehicleReadings
                 .GroupBy(r => r.VehicleId)
@@ -236,7 +227,7 @@ public class DataManagementController : ControllerBase
                 });
             }
 
-            // If bypass requested, verify admin permission
+            
             if (bypassThreshold)
             {
                 if (string.IsNullOrEmpty(adminUsername))
@@ -273,7 +264,7 @@ public class DataManagementController : ControllerBase
             {
                 var currentCount = readingsPerVehicle.GetValueOrDefault(vehicle.Id, 0);
 
-                // Limit readings per vehicle even with admin bypass
+               
                 var allowedCount = bypassThreshold 
                     ? countPerVehicle 
                     : Math.Min(countPerVehicle, MAX_READINGS_PER_VEHICLE - currentCount);
@@ -297,8 +288,8 @@ public class DataManagementController : ControllerBase
                     var timestamp = DateTime.UtcNow.AddMinutes(-allowedCount + i);
                     var speed = random.Next(40, 140);
 
-                    // Calculate distance increment
-                    var distanceIncrement = (speed / 60.0) * 1000; // meters per minute
+                    
+                    var distanceIncrement = (speed / 60.0) * 1000; 
                     cumulativeDistance += distanceIncrement;
 
                     readings.Add(new VehicleReading
@@ -359,9 +350,7 @@ public class DataManagementController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get threshold limits and current status
-    /// </summary>
+   
     [HttpGet("threshold-status")]
     public async Task<ActionResult> GetThresholdStatus()
     {
@@ -409,9 +398,7 @@ public class DataManagementController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Delete all vehicle readings (Admin only)
-    /// </summary>
+   
     [HttpDelete("clear-readings")]
     public async Task<ActionResult> ClearReadings()
     {
@@ -440,12 +427,10 @@ public class DataManagementController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Helper method to calculate realistic RPM based on speed
-    /// </summary>
+   
     private static int CalculateRPM(double speed, Random random)
     {
-        // RPM correlates with speed
+        
         int baseRPM = (int)(speed * 35 + random.Next(-200, 200));
         return Math.Max(800, Math.Min(baseRPM, 7000));
     }

@@ -132,7 +132,7 @@ export class JourneyComponent implements OnInit {
     this.loading = true;
     console.log('Loading journey data...');
 
-    // Get all vehicles and randomly select 3-5 of them
+    
     this.telemetryService.getVehicles().subscribe({
       next: (allVehicles) => {
         if (allVehicles.length === 0) {
@@ -143,14 +143,14 @@ export class JourneyComponent implements OnInit {
 
         console.log('Found vehicles:', allVehicles.length);
 
-        // Randomly select 3-5 vehicles
+        
         const numVehicles = Math.floor(Math.random() * 3) + 3;
         const shuffled = [...allVehicles].sort(() => 0.5 - Math.random());
         const selectedVehicles = shuffled.slice(0, Math.min(numVehicles, allVehicles.length));
 
         console.log('Selected vehicles:', selectedVehicles.map(v => v.name));
 
-        // Initialize performance vehicles array
+      
         this.highPerformanceVehicles = selectedVehicles.map(v => ({
           vehicleId: v.id,
           vehicleName: v.name,
@@ -164,7 +164,7 @@ export class JourneyComponent implements OnInit {
           readingCount: 0
         }));
 
-        // Load readings for each vehicle
+        
         this.loadReadingsForVehicles(this.highPerformanceVehicles.map(v => v.vehicleId));
       },
       error: (error) => {
@@ -174,9 +174,7 @@ export class JourneyComponent implements OnInit {
     });
   }
 
-  loadJourneyDataForVehicles(vehicleIds: number[]): void {
-    // This method is no longer needed, using loadReadingsForVehicles directly
-  }
+
 
   loadReadingsForVehicles(vehicleIds: number[]): void {
     console.log('Loading readings for vehicles:', vehicleIds);
@@ -206,7 +204,7 @@ export class JourneyComponent implements OnInit {
                 }))
               };
 
-              // Update performance metrics from readings
+              
               const speeds = readings.filter(r => r.speed).map(r => r.speed!);
               const temps = readings.filter(r => r.engineTemp).map(r => r.engineTemp!);
               if (speeds.length > 0) {
@@ -238,8 +236,7 @@ export class JourneyComponent implements OnInit {
       });
     });
   }
-
-  updatePerformanceMetrics(): void {
-    // This method is no longer needed, metrics are calculated in loadReadingsForVehicles
-  }
 }
+
+
+

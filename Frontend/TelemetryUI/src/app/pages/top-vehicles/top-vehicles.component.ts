@@ -213,17 +213,17 @@ export class TopVehiclesComponent implements OnInit {
     this.loading = true;
     console.log('Loading top vehicles...');
 
-    // First load vehicles, then readings
+   
     this.telemetryService.getVehicles().subscribe({
       next: (vehicles) => {
         console.log('Loaded vehicles:', vehicles.length);
 
-        // Load all readings and calculate top speeds
+        
         this.telemetryService.getReadings().subscribe({
           next: (readings) => {
             console.log('Loaded readings:', readings.length);
 
-            // Group by vehicle ID and find max speed
+            
             const speedMap = new Map<number, number>();
 
             readings.forEach(r => {
@@ -237,7 +237,7 @@ export class TopVehiclesComponent implements OnInit {
 
             console.log('Speed map size:', speedMap.size);
 
-            // Create TopSpeedVehicle array with vehicle details
+           
             this.topVehicles = Array.from(speedMap.entries())
               .map(([vehicleId, maxSpeed]) => {
                 const vehicle = vehicles.find(v => v.id === vehicleId);
@@ -271,3 +271,6 @@ export class TopVehiclesComponent implements OnInit {
     });
   }
 }
+
+
+

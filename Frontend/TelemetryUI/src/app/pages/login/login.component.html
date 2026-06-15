@@ -1,0 +1,37 @@
+<div class="auth-container">
+ 
+  <div class="theme-toggle-wrapper">
+    <app-theme-toggle></app-theme-toggle>
+  </div>
+
+  <div class="auth-box glass-effect">
+   
+    <app-login-header [isLogin]="isLogin"></app-login-header>
+
+  
+    <app-login-form 
+      *ngIf="isLogin"
+      [loading]="loading"
+      [error]="error"
+      [success]="success"
+      [isAnimating]="isAnimating"
+      [isError]="isError"
+      (submitLogin)="onLogin($event)">
+    </app-login-form>
+
+   
+    <app-register-form 
+      *ngIf="!isLogin"
+      [loading]="loading"
+      [error]="error"
+      [success]="success"
+      (submitRegister)="onRegister($event)">
+    </app-register-form>
+
+  
+    <app-auth-toggle 
+      [isLogin]="isLogin"
+      (toggleMode)="toggleMode()">
+    </app-auth-toggle>
+  </div>
+</div>

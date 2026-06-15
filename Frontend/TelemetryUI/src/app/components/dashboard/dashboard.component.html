@@ -1,5 +1,5 @@
 <div class="dashboard-container">
-  <!-- Header Stats -->
+
   <div class="grid grid-3">
     <div class="stat-card">
       <div class="stat-icon primary">
@@ -65,17 +65,17 @@
     </div>
   </div>
 
-  <!-- Loading State -->
+
   <div *ngIf="loading" class="loading">
     <div class="spinner"></div>
   </div>
 
-  <!-- Error State -->
+
   <div *ngIf="error" class="alert alert-danger">
     ⚠️ {{ error }}
   </div>
 
-  <!-- Vehicle Selector -->
+
   <div class="card" *ngIf="!loading && vehicles.length > 0">
     <div class="card-header">
       <h2 class="card-title">Vehicle Selection</h2>
@@ -127,7 +127,7 @@
     </div>
   </div>
 
-  <!-- Charts -->
+
   <div class="grid" *ngIf="!loading && readings.length > 0">
     <!-- Speed vs Engine Temperature -->
     <div class="card">

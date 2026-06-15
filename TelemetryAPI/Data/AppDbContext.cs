@@ -38,7 +38,7 @@ public class AppDbContext : DbContext
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // Configure User - Separate table
+        // Configure User table
         modelBuilder.Entity<User>(entity =>
         {
             entity.ToTable("Users");
@@ -51,7 +51,7 @@ public class AppDbContext : DbContext
             entity.Property(e => e.IsActive).HasDefaultValue(true);
         });
 
-        // Configure Admin - Separate table
+        // Configure Admin table
         modelBuilder.Entity<Admin>(entity =>
         {
             entity.ToTable("Admins");

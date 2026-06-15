@@ -18,9 +18,7 @@ public class VehicleGeneratorController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>
-    /// Generate random vehicles (5-10 at a time). Max limit: 50 vehicles total.
-    /// </summary>
+    
     [HttpPost("generate")]
     public async Task<ActionResult> GenerateVehicles([FromQuery] int count = 5)
     {
@@ -51,9 +49,7 @@ public class VehicleGeneratorController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Get current vehicle count and whether more can be generated
-    /// </summary>
+   
     [HttpGet("status")]
     public async Task<ActionResult> GetGenerationStatus()
     {
@@ -77,9 +73,7 @@ public class VehicleGeneratorController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Generate telemetry readings for a specific vehicle (Admin only - for user vehicles)
-    /// </summary>
+   
     [HttpPost("generate-readings/{vehicleId}")]
     public async Task<ActionResult> GenerateReadingsForVehicle(int vehicleId, [FromQuery] int count = 100)
     {

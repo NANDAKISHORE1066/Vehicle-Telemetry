@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, Subject } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { 
   Vehicle, 
@@ -19,6 +19,10 @@ import { AuthService } from './auth.service';
 })
 export class TelemetryService {
   private apiUrl = 'https://localhost:7217/api';
+
+  
+  private vehicleApprovedSource = new Subject<number>();
+  vehicleApproved$ = this.vehicleApprovedSource.asObservable();
 
   constructor(
     private http: HttpClient,
@@ -84,6 +88,11 @@ export class TelemetryService {
     const params = this.getUserParams();
     return this.http.put(`${this.apiUrl}/vehicles/${id}/approve`, {}, { params })
       .pipe(catchError(this.handleError));
+  }
+
+  // Notify components that a vehicle was approved
+  notifyVehicleApproved(vehicleId: number): void {
+    this.vehicleApprovedSource.next(vehicleId);
   }
 
   // Reading endpoints

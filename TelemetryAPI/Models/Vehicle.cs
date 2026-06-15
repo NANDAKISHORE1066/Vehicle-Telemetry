@@ -13,14 +13,14 @@ namespace TelemetryAPI.Models
         public string? Model { get; set; }
 
         [Required]
-        public string Type { get; set; } = "Car"; // Bike, Car, Truck, Bus, Van
+        public string Type { get; set; } = "Car"; 
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Approval status - requires admin approval before monitoring
+       
         public bool IsApproved { get; set; } = false;
 
-        // Owner relationship - null means admin/system vehicle
+       
         public int? UserId { get; set; }
 
         [ForeignKey("UserId")]

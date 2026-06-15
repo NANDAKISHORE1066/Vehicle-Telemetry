@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartConfiguration } from 'chart.js';
 import { TelemetryService } from '../../services/telemetry.service';
+import { ThemeService } from '../../services/theme.service';
 import { HourlyTemp, Vehicle, VehicleReading } from '../../models/telemetry.models';
 
 @Component({
@@ -180,9 +181,15 @@ import { HourlyTemp, Vehicle, VehicleReading } from '../../models/telemetry.mode
     .spinner { width: 35px; height: 35px; border: 3px solid rgba(167, 139, 250, 0.3); border-top-color: #a78bfa; border-radius: 50%; animation: spin 1s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    :host-context(.light-theme) .page-header h2, :host-context(.light-theme) .control-label { color: #1e293b; }
+    /* Light Theme Overrides */
+    :host-context(.light-theme) .page-header h2 { color: #1e293b; }
+    :host-context(.light-theme) .page-header p { color: #64748b; }
+    :host-context(.light-theme) .control-label { color: #1e293b; }
     :host-context(.light-theme) .vehicle-select { background: rgba(255, 255, 255, 0.9); color: #1e293b; border-color: rgba(102, 126, 234, 0.3); }
     :host-context(.light-theme) .vehicle-select option { background: rgba(255, 255, 255, 0.98); color: #1e293b; }
+    :host-context(.light-theme) .chart-title { color: #1e293b; }
+    :host-context(.light-theme) .chart-description { color: #64748b; }
+    :host-context(.light-theme) .loading p { color: #64748b; }
   `]
 })
 export class AnalyticsComponent implements OnInit {
@@ -191,7 +198,7 @@ export class AnalyticsComponent implements OnInit {
   selectedVehicleId: any = '';
   allReadings: VehicleReading[] = [];
 
-  // Chart Data
+ 
   speedDonutData: ChartConfiguration['data'] = { datasets: [], labels: [] };
   tempDonutData: ChartConfiguration['data'] = { datasets: [], labels: [] };
   speedOverTimeData: ChartConfiguration['data'] = { datasets: [], labels: [] };
@@ -200,7 +207,7 @@ export class AnalyticsComponent implements OnInit {
   rpmOverTimeData: ChartConfiguration['data'] = { datasets: [], labels: [] };
   fuelOverTimeData: ChartConfiguration['data'] = { datasets: [], labels: [] };
 
-  // Chart Options
+  
   donutOptions: ChartConfiguration['options'] = {
     responsive: true,
     maintainAspectRatio: false,
@@ -229,11 +236,19 @@ export class AnalyticsComponent implements OnInit {
     }
   };
 
-  constructor(private telemetryService: TelemetryService) {}
+  constructor(
+    private telemetryService: TelemetryService,
+    private themeService: ThemeService
+  ) {}
 
   ngOnInit(): void {
     this.loadVehicles();
     this.loadAllData();
+
+   
+    this.themeService.darkMode$.subscribe(isDark => {
+      this.updateChartColors(isDark);
+    });
   }
 
   loadVehicles(): void {
@@ -243,6 +258,70 @@ export class AnalyticsComponent implements OnInit {
       },
       error: (error) => console.error('Error loading vehicles', error)
     });
+  }
+
+  updateChartColors(isDark: boolean): void {
+    const textColor = isDark ? '#e2e8f0' : '#1e293b';
+    const secondaryTextColor = isDark ? '#94a3b8' : '#64748b';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+    const tooltipBg = isDark ? 'rgba(15, 23, 42, 0.9)' : 'rgba(255, 255, 255, 0.95)';
+
+    
+    this.donutOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { 
+          display: true, 
+          position: 'bottom', 
+          labels: { 
+            color: textColor, 
+            font: { size: 11 }, 
+            padding: 15 
+          } 
+        },
+        tooltip: { 
+          backgroundColor: tooltipBg, 
+          titleColor: textColor, 
+          bodyColor: secondaryTextColor,
+          borderColor: isDark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(0, 0, 0, 0.1)',
+          borderWidth: 1
+        }
+      }
+    };
+
+    
+    this.lineChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { 
+          display: true, 
+          position: 'top', 
+          labels: { 
+            color: textColor, 
+            font: { size: 12 } 
+          } 
+        },
+        tooltip: { 
+          backgroundColor: tooltipBg,
+          titleColor: textColor,
+          bodyColor: secondaryTextColor,
+          borderColor: isDark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(0, 0, 0, 0.1)',
+          borderWidth: 1
+        }
+      },
+      scales: {
+        x: { 
+          grid: { color: gridColor },
+          ticks: { color: secondaryTextColor, font: { size: 11 } }
+        },
+        y: { 
+          grid: { color: gridColor },
+          ticks: { color: secondaryTextColor, font: { size: 11 } }
+        }
+      }
+    };
   }
 
   loadAllData(): void {
@@ -457,3 +536,6 @@ export class AnalyticsComponent implements OnInit {
     };
   }
 }
+
+
+

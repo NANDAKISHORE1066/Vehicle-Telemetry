@@ -7,16 +7,16 @@ export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
 
   if (authService.isAuthenticated) {
-    // Check if route requires admin role
+    
     if (route.data['role'] === 'Admin' && !authService.isAdmin) {
-      // User is not admin, redirect to overview
+      
       router.navigate(['/overview']);
       return false;
     }
     return true;
   }
 
-  // Not logged in, redirect to auth page
+  
   router.navigate(['/auth'], { queryParams: { returnUrl: state.url } });
   return false;
 };

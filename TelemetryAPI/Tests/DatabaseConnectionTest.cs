@@ -15,7 +15,7 @@ public class DatabaseConnectionTest
             connection.Open();
             Console.WriteLine("✓ Database connection successful!");
 
-            // Check if tables exist
+            
             using var command = connection.CreateCommand();
             command.CommandText = @"
                 SELECT TABLE_NAME 

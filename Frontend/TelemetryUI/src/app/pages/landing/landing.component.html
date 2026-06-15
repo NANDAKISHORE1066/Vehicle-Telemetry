@@ -1,0 +1,121 @@
+<div class="landing-container" [@fadeInAnimation]>
+     
+      <section class="hero-section">
+        <div class="hero-content">
+          <div class="hero-text">
+            <div class="brand-logo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <h1 class="hero-title">
+              <span class="gradient-text">Vehicle Management System</span>
+              <br>Real-time Telemetry & Analytics
+            </h1>
+            <p class="hero-subtitle">
+              Monitor your fleet with precision. Track performance, analyze data, and optimize operations 
+              with our advanced vehicle management platform
+            </p>
+            <button class="btn-cta" (click)="navigateToAuth()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14"/>
+                <path d="M12 5l7 7-7 7"/>
+              </svg>
+              Get Started
+            </button>
+          </div>
+          <div class="hero-visual">
+            <div class="speedometer-container">
+              <div class="speedometer speed-1">
+                <div class="speedo-needle" [style.transform]="'rotate(' + speed1 + 'deg)'"></div>
+                <div class="speedo-center"></div>
+                <div class="speedo-label">Speed</div>
+                <div class="speedo-value">{{ (speed1 + 135) * 0.67 | number:'1.0-0' }} km/h</div>
+              </div>
+              <div class="speedometer speed-2">
+                <div class="speedo-needle" [style.transform]="'rotate(' + speed2 + 'deg)'"></div>
+                <div class="speedo-center"></div>
+                <div class="speedo-label">RPM</div>
+                <div class="speedo-value">{{ (speed2 + 135) * 20 | number:'1.0-0' }}</div>
+              </div>
+              <div class="speedometer speed-3">
+                <div class="speedo-needle" [style.transform]="'rotate(' + speed3 + 'deg)'"></div>
+                <div class="speedo-center"></div>
+                <div class="speedo-label">Temp</div>
+                <div class="speedo-value">{{ 60 + (speed3 + 135) * 0.2 | number:'1.0-0' }}°C</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+     
+      <section class="features-section">
+        <h2 class="section-title">What We Monitor</h2>
+        <div class="features-grid">
+          <div class="feature-card glass-effect" *ngFor="let feature of features">
+            <div class="feature-icon">{{ feature.icon }}</div>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.description }}</p>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="stats-section glass-effect">
+        <div class="stat-item">
+          <div class="stat-value">24/7</div>
+          <div class="stat-label">Real-Time Monitoring</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">99.9%</div>
+          <div class="stat-label">Uptime Reliability</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">50+</div>
+          <div class="stat-label">Data Points Tracked</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">1M+</div>
+          <div class="stat-label">Readings Processed</div>
+        </div>
+      </section>
+
+      
+      <section class="benefits-section">
+        <h2 class="section-title">Why Choose Our System?</h2>
+        <div class="benefits-grid">
+          <div class="benefit-item glass-effect">
+            <span class="benefit-icon">⚡</span>
+            <h3>Real-Time Analytics</h3>
+            <p>Instant insights into vehicle performance with live data streaming and analysis</p>
+          </div>
+          <div class="benefit-item glass-effect">
+            <span class="benefit-icon">🔔</span>
+            <h3>Predictive Alerts</h3>
+            <p>Get notified before issues become problems with AI-powered predictions</p>
+          </div>
+          <div class="benefit-item glass-effect">
+            <span class="benefit-icon">📊</span>
+            <h3>Comprehensive Reports</h3>
+            <p>Detailed analytics and visualizations for informed decision making</p>
+          </div>
+          <div class="benefit-item glass-effect">
+            <span class="benefit-icon">🔒</span>
+            <h3>Secure Access</h3>
+            <p>Role-based authentication ensuring your data stays protected</p>
+          </div>
+        </div>
+      </section>
+
+     
+      <section class="cta-section glass-effect">
+        <h2>Ready to Monitor Your Vehicle Health?</h2>
+        <p>Join thousands of users tracking their vehicle performance</p>
+        <button class="btn-cta-large" (click)="navigateToAuth()">
+          Get Started Now →
+        </button>
+      </section>
+    </div>
+

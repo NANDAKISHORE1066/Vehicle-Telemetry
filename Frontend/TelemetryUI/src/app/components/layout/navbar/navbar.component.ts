@@ -307,11 +307,16 @@ export class NavbarComponent implements OnInit {
   ngOnInit(): void {
     this.authService.currentUser.subscribe(user => {
       this.currentUser = user;
-      // Load pending count for admins
+    
       if (user && user.role === 'Admin') {
         this.loadPendingCount();
-        // Refresh count every 30 seconds
+        
         setInterval(() => this.loadPendingCount(), 30000);
+
+       
+        this.telemetryService.vehicleApproved$.subscribe(() => {
+          this.loadPendingCount();
+        });
       }
     });
   }
@@ -325,6 +330,10 @@ export class NavbarComponent implements OnInit {
         console.error('Error loading pending vehicles:', err);
       }
     });
+  }
+
+  refreshPendingCount(): void {
+    this.loadPendingCount();
   }
 
   navigateToPending(): void {

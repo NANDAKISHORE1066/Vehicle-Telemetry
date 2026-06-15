@@ -180,7 +180,7 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
         return StatusCode(500, new { message = "Unable to determine user type" });
     }
 
-    // Email Validation Helper
+    // Email Validation 
     private (bool IsValid, string ErrorMessage) ValidateEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
@@ -188,13 +188,13 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
             return (false, "Email is required");
         }
 
-        // Check for @ symbol
+        
         if (!email.Contains('@'))
         {
             return (false, "Email must contain '@' symbol");
         }
 
-        // Check for valid extensions
+      
         var validExtensions = new[] { ".com", ".in", ".org", ".net", ".edu", ".gov" };
         var hasValidExtension = validExtensions.Any(ext => email.EndsWith(ext, StringComparison.OrdinalIgnoreCase));
 
@@ -203,14 +203,14 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
             return (false, "Email must end with a valid extension (.com, .in, .org, .net, .edu, .gov)");
         }
 
-        // Basic format check
+       
         var emailParts = email.Split('@');
         if (emailParts.Length != 2 || string.IsNullOrWhiteSpace(emailParts[0]) || string.IsNullOrWhiteSpace(emailParts[1]))
         {
             return (false, "Email format is invalid");
         }
 
-        // Check domain has a dot
+       
         if (!emailParts[1].Contains('.'))
         {
             return (false, "Email domain must contain a '.'");
@@ -219,7 +219,7 @@ public class AuthController(AuthService authService, ILogger<AuthController> log
         return (true, string.Empty);
     }
 
-    // Password Validation Helper
+    // Password Validation 
     private (bool IsValid, string ErrorMessage) ValidatePassword(string password)
     {
         if (string.IsNullOrWhiteSpace(password))

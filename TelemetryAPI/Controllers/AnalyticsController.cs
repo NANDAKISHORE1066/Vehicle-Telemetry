@@ -9,9 +9,7 @@ namespace TelemetryAPI.Controllers;
 [ApiController]
 public class AnalyticsController(AppDbContext context) : ControllerBase
 {
-    /// <summary>
-    /// Get top 5 vehicles by peak speed today
-    /// </summary>
+  
     [HttpGet("top-speed-today")]
     public async Task<ActionResult<IEnumerable<object>>> GetTopSpeedToday()
     {
@@ -40,9 +38,7 @@ public class AnalyticsController(AppDbContext context) : ControllerBase
         }));
     }
 
-    /// <summary>
-    /// Get average engine temperature per hour for today
-    /// </summary>
+   
     [HttpGet("avg-temp-per-hour")]
     public async Task<ActionResult<IEnumerable<object>>> GetAvgTempPerHour()
     {
@@ -63,9 +59,7 @@ public class AnalyticsController(AppDbContext context) : ControllerBase
         return Ok(hourlyTemps);
     }
 
-    /// <summary>
-    /// Get vehicle journey data (coordinates over time) for a specific vehicle
-    /// </summary>
+
     [HttpGet("vehicle-journey/{vehicleId}")]
     public async Task<ActionResult<IEnumerable<object>>> GetVehicleJourney(
         int vehicleId,
@@ -97,9 +91,7 @@ public class AnalyticsController(AppDbContext context) : ControllerBase
         return Ok(journey);
     }
 
-    /// <summary>
-    /// Get vehicles with high speed and high temperature (for journey visualization)
-    /// </summary>
+    
     [HttpGet("high-performance-vehicles")]
     public async Task<ActionResult<IEnumerable<object>>> GetHighPerformanceVehicles(
         [FromQuery] int count = 3,
@@ -126,10 +118,10 @@ public class AnalyticsController(AppDbContext context) : ControllerBase
                 MaxTemp = g.Max(r => r.EngineTemp),
                 ReadingCount = g.Count(),
                 Vehicle = context.Vehicles.FirstOrDefault(v => v.Id == g.Key),
-                // Calculate performance score (combination of speed and temperature)
+             
                 PerformanceScore = (g.Average(r => r.Speed) ?? 0) * 0.6 + (g.Average(r => r.EngineTemp) ?? 0) * 0.4
             })
-            .Where(x => x.ReadingCount > 5) // Ensure enough data points
+            .Where(x => x.ReadingCount > 5)
             .OrderByDescending(x => x.PerformanceScore)
             .Take(count)
             .ToListAsync();
@@ -149,9 +141,7 @@ public class AnalyticsController(AppDbContext context) : ControllerBase
         }));
     }
 
-    /// <summary>
-    /// Get console replay data for multiple vehicles (for replay visualization)
-    /// </summary>
+   
     [HttpGet("console-replay")]
     public async Task<ActionResult<object>> GetConsoleReplay(
         [FromQuery] int[] vehicleIds,
@@ -202,9 +192,7 @@ public class AnalyticsController(AppDbContext context) : ControllerBase
         return Ok(replayData);
     }
 
-    /// <summary>
-    /// Get summary statistics for dashboard
-    /// </summary>
+   
     [HttpGet("dashboard-summary")]
     public async Task<ActionResult<object>> GetDashboardSummary(
         [FromQuery] DateTime? startDate = null,

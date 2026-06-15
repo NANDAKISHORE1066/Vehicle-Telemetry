@@ -1,0 +1,55 @@
+.auth-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+
+.vehicle-showcase {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.vehicle-svg {
+  width: 50px;
+  height: 50px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(102, 126, 234, 0.1);
+  border: 1px solid rgba(102, 126, 234, 0.3);
+  transition: all 0.3s ease;
+}
+
+.vehicle-svg.car {
+  color: #3b82f6;
+}
+
+.vehicle-svg.bike {
+  color: #10b981;
+}
+
+.vehicle-svg.truck {
+  color: #f59e0b;
+}
+
+.vehicle-svg:hover {
+  transform: translateY(-5px) scale(1.1);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+}
+
+.auth-header h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.5px;
+}
+
+.auth-header p {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin: 0;
+  line-height: 1.5;
+}

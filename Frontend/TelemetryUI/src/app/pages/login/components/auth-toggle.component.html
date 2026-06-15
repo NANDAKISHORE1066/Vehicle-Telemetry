@@ -1,0 +1,9 @@
+<div class="auth-toggle">
+  <p>{{ isLogin ? "Don't have an account?" : 'Already have an account?' }}</p>
+  <button (click)="onToggle()" class="btn-toggle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="9 18 15 12 9 6"/>
+    </svg>
+    {{ isLogin ? 'Register' : 'Sign In' }}
+  </button>
+</div>

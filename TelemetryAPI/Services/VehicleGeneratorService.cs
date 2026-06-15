@@ -51,7 +51,7 @@ public class VehicleGeneratorService
         _context.Vehicles.AddRange(vehicles);
         await _context.SaveChangesAsync();
 
-        // Generate initial readings for new vehicles
+        
         await GenerateInitialReadingsForVehicles(vehicles);
 
         var newCount = currentVehicleCount + vehiclesToGenerate;
@@ -80,9 +80,9 @@ public class VehicleGeneratorService
                 var timestamp = DateTime.UtcNow.AddMinutes(-readingCount + i);
                 var speed = GenerateRealisticSpeed(vehicle.Type);
 
-                // Calculate distance based on speed (speed in km/h, time in minutes)
-                // Distance = speed * time / 60 * 1000 (convert to meters)
-                var distanceIncrement = (speed / 60.0) * 1000; // meters traveled in 1 minute
+                
+            
+                var distanceIncrement = (speed / 60.0) * 1000;
                 cumulativeDistance += distanceIncrement;
 
                 readings.Add(new VehicleReading
@@ -90,7 +90,7 @@ public class VehicleGeneratorService
                     VehicleId = vehicle.Id,
                     Speed = speed,
                     EngineTemp = _random.Next(70, 110),
-                    FuelLevel = _random.Next(20, 100),  // Random fuel level 20-100%
+                    FuelLevel = _random.Next(20, 100),  
                     RPM = GenerateRealisticRPM(vehicle.Type, speed),
                     Distance = Math.Round(cumulativeDistance, 2),
                     Latitude = 37.7749 + (_random.NextDouble() - 0.5) * 0.5,
@@ -132,30 +132,29 @@ public class VehicleGeneratorService
     {
         return type switch
         {
-            "Bike" => _random.Next(40, 160),  // Bikes can be fast
-            "Car" => _random.Next(50, 140),   // Cars moderate speed
-            "Truck" => _random.Next(60, 110), // Trucks slower
-            "Bus" => _random.Next(50, 100),   // Buses slower
-            "Van" => _random.Next(60, 120),   // Vans moderate
+            "Bike" => _random.Next(40, 160),  
+            "Car" => _random.Next(50, 140),   
+            "Truck" => _random.Next(60, 110), 
+            "Bus" => _random.Next(50, 100),   
+            "Van" => _random.Next(60, 120),   
             _ => _random.Next(60, 120)
         };
     }
 
     private int GenerateRealisticRPM(string type, double speed)
     {
-        // RPM generally correlates with speed
-        // Higher speed = higher RPM (with some randomness)
+       
         int baseRPM = type switch
         {
-            "Bike" => (int)(speed * 45 + _random.Next(-300, 300)),     // 1800-7200 RPM
-            "Car" => (int)(speed * 35 + _random.Next(-200, 200)),      // 1750-4900 RPM
-            "Truck" => (int)(speed * 25 + _random.Next(-150, 150)),    // 1500-2750 RPM
-            "Bus" => (int)(speed * 28 + _random.Next(-150, 150)),      // 1400-2800 RPM
-            "Van" => (int)(speed * 30 + _random.Next(-200, 200)),      // 1800-3600 RPM
+            "Bike" => (int)(speed * 45 + _random.Next(-300, 300)),     
+            "Car" => (int)(speed * 35 + _random.Next(-200, 200)),      
+            "Truck" => (int)(speed * 25 + _random.Next(-150, 150)),    
+            "Bus" => (int)(speed * 28 + _random.Next(-150, 150)),      
+            "Van" => (int)(speed * 30 + _random.Next(-200, 200)),      
             _ => (int)(speed * 30 + _random.Next(-200, 200))
         };
 
-        // Ensure RPM is within realistic bounds
+        
         return Math.Max(800, Math.Min(baseRPM, 7000));
     }
 
@@ -170,12 +169,10 @@ public class VehicleGeneratorService
         return count < MAX_VEHICLES;
     }
 
-    /// <summary>
-    /// Generate telemetry readings for a specific vehicle
-    /// </summary>
+   
     public async Task<(bool success, string message)> GenerateReadingsForVehicleAsync(int vehicleId, int count)
     {
-        // Check if vehicle exists
+       
         var vehicle = await _context.Vehicles.FindAsync(vehicleId);
         if (vehicle == null)
         {
@@ -185,7 +182,7 @@ public class VehicleGeneratorService
         var readings = new List<VehicleReading>();
         double cumulativeDistance = 0;
 
-        // Get last reading distance if exists
+      
         var lastReading = await _context.VehicleReadings
             .Where(r => r.VehicleId == vehicleId)
             .OrderByDescending(r => r.Timestamp)
@@ -201,8 +198,8 @@ public class VehicleGeneratorService
             var timestamp = DateTime.UtcNow.AddMinutes(-count + i);
             var speed = GenerateRealisticSpeed(vehicle.Type);
 
-            // Calculate distance increment
-            var distanceIncrement = (speed / 60.0) * 1000; // meters in 1 minute
+           
+            var distanceIncrement = (speed / 60.0) * 1000; 
             cumulativeDistance += distanceIncrement;
 
             readings.Add(new VehicleReading

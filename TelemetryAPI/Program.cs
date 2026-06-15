@@ -6,17 +6,16 @@ using TelemetryAPI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        // Ignore circular references
+        
         options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
-        // Optional: make property names camelCase
+        
         options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
     });
 
-// Add CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -29,7 +28,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddEndpointsApiExplorer();
 
-// Configure Swagger
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
@@ -48,19 +47,19 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// Add DbContext
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Add Authentication Service
+
 builder.Services.AddScoped<AuthService>();
 
-// Add Vehicle Generator Service
+
 builder.Services.AddScoped<VehicleGeneratorService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -75,10 +74,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// Enable CORS
+
 app.UseCors("AllowFrontend");
 
-// Enable serving static files from wwwroot
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
@@ -88,39 +87,47 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Fallback to index.html for client-side routing (Angular/React/Vue)
+
 app.MapFallbackToFile("index.html");
 
-// Apply migrations and seed data automatically on startup
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
 
-    // Seed sample data
+    try
+    {
+        
+        db.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Migration warning: {ex.Message}");
+        Console.WriteLine("Attempting to ensure database is created...");
+
+       
+        try
+        {
+            db.Database.EnsureCreated();
+        }
+        catch
+        {
+            Console.WriteLine("Database already exists. Continuing with existing schema...");
+        }
+    }
+
+   
     await TelemetryAPI.Seeding.DatabaseSeeder.SeedData(db);
 }
 
-// Run the application with better error handling for port conflicts
+
 try
 {
     app.Run();
 }
 catch (IOException ex) when (ex.InnerException is Microsoft.AspNetCore.Connections.AddressInUseException)
 {
-    Console.WriteLine("\n╔════════════════════════════════════════════════════════════════════════════════╗");
-    Console.WriteLine("║                         PORT ALREADY IN USE ERROR                              ║");
-    Console.WriteLine("╚════════════════════════════════════════════════════════════════════════════════╝");
-    Console.WriteLine($"\nThe application failed to start because the configured port is already in use.");
     Console.WriteLine($"Error: {ex.Message}");
-    Console.WriteLine($"\nTo resolve this issue, try one of the following:");
-    Console.WriteLine($"  1. Stop any other instances of TelemetryAPI that may be running");
-    Console.WriteLine($"  2. Check Task Manager for 'TelemetryAPI.exe' processes and end them");
-    Console.WriteLine($"  3. Run this command to find the process using the port:");
-    Console.WriteLine($"     netstat -ano | findstr :7217");
-    Console.WriteLine($"  4. Kill the process with: taskkill /PID <ProcessID> /F");
-    Console.WriteLine($"  5. Change the port in Properties/launchSettings.json");
-    Console.WriteLine($"\nPress any key to exit...");
     Console.ReadKey();
     Environment.Exit(1);
 }

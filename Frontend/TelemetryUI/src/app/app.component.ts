@@ -71,7 +71,7 @@ export class AppComponent implements OnInit {
     const isPublicRoute = publicRoutes.includes(currentUrl);
     const isDashboardRoute = currentUrl === '/dashboard';
 
-    // Show layout only for authenticated admin users, not for regular users on dashboard
+   
     this.showLayout = this.authService.isAuthenticated && 
                       !isPublicRoute && 
                       !isDashboardRoute;

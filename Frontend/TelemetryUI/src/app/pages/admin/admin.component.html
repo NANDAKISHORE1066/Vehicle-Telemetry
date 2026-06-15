@@ -1,0 +1,228 @@
+<div class="page-container" [@fadeInAnimation]>
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">⚙️</div>
+      <div>
+        <h2>Admin Control Panel</h2>
+        <p>Manage vehicles, add new entries, and control system settings</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar glass-effect">
+    <div class="stat-item">
+      <span class="stat-icon">🚗</span>
+      <div>
+        <div class="stat-value">{{ vehicles.length }}</div>
+        <div class="stat-label">Total Vehicles</div>
+      </div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-icon">✅</span>
+      <div>
+        <div class="stat-value">{{ filteredVehicles.length }}</div>
+        <div class="stat-label">Displayed</div>
+      </div>
+    </div>
+    <div class="stat-item">
+      <span class="stat-icon">🔍</span>
+      <div>
+        <div class="stat-value">{{ searchQuery ? 'Active' : 'None' }}</div>
+        <div class="stat-label">Filter</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <!-- Add Vehicle Form -->
+    <div class="admin-card glass-effect">
+      <div class="card-header">
+        <h3>➕ Add New Vehicle</h3>
+      </div>
+      <form (ngSubmit)="addVehicle()" class="admin-form">
+        <div class="form-group">
+          <label>Vehicle Name *</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newVehicle.name" 
+            name="name"
+            placeholder="e.g., Tesla Model S"
+            class="form-input glass-effect"
+            required>
+        </div>
+        <div class="form-group">
+          <label>Model *</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newVehicle.model" 
+            name="model"
+            placeholder="e.g., 2024 Plaid"
+            class="form-input glass-effect"
+            required>
+        </div>
+        <div class="form-group">
+          <label>Type *</label>
+          <select 
+            [(ngModel)]="newVehicle.type" 
+            name="type"
+            class="form-input glass-effect"
+            required>
+            <option value="">Select Type</option>
+            <option value="Car">Car</option>
+            <option value="Sedan">Sedan</option>
+            <option value="SUV">SUV</option>
+            <option value="Truck">Truck</option>
+            <option value="Van">Van</option>
+            <option value="Bus">Bus</option>
+            <option value="Bike">Motorcycle/Bike</option>
+            <option value="Sports">Sports Car</option>
+            <option value="Electric">Electric</option>
+            <option value="Hybrid">Hybrid</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Registration Number</label>
+          <input 
+            type="text" 
+            [(ngModel)]="newVehicle.registrationNumber" 
+            name="registrationNumber"
+            placeholder="e.g., ABC-1234"
+            class="form-input glass-effect">
+        </div>
+        <button type="submit" class="btn-primary glass-effect" [disabled]="!isFormValid()">
+          <span class="btn-icon">➕</span>
+          Add Vehicle
+        </button>
+        <div *ngIf="addMessage" class="message" [class.success]="addSuccess" [class.error]="!addSuccess">
+          {{ addMessage }}
+        </div>
+      </form>
+    </div>
+
+    <!-- Vehicle List -->
+    <div class="admin-card glass-effect full-width">
+      <div class="card-header">
+        <h3>🚗 Vehicle Management ({{ filteredVehicles.length }} of {{ vehicles.length }})</h3>
+        <button (click)="loadVehicles()" class="btn-secondary glass-effect">
+          <span class="btn-icon">🔄</span>
+          Refresh
+        </button>
+      </div>
+
+      <div class="search-box">
+        <input 
+          type="text" 
+          [(ngModel)]="searchQuery"
+          (ngModelChange)="filterVehicles()"
+          placeholder="🔍 Search by name, model, type, or registration..."
+          class="form-input glass-effect">
+      </div>
+
+      <div class="vehicles-table">
+        <div class="table-header">
+          <div class="col-name">Name</div>
+          <div class="col-model">Model</div>
+          <div class="col-type">Type</div>
+          <div class="col-reg">Registration</div>
+          <div class="col-actions">Actions</div>
+        </div>
+        <div class="table-body">
+          <div *ngFor="let vehicle of filteredVehicles" class="table-row glass-effect">
+            <div class="col-name">
+              <div class="vehicle-avatar">{{ vehicle.name.charAt(0) }}</div>
+              <span class="vehicle-name">{{ vehicle.name }}</span>
+            </div>
+            <div class="col-model">{{ vehicle.model }}</div>
+            <div class="col-type">
+              <span class="type-badge">{{ vehicle.type || 'N/A' }}</span>
+            </div>
+            <div class="col-reg">{{ vehicle.registrationNumber || '-' }}</div>
+            <div class="col-actions">
+              <button 
+                (click)="generateDataForVehicle(vehicle)" 
+                class="btn-generate glass-effect"
+                title="Generate Telemetry Data">
+                📊 Load Data
+              </button>
+              <button 
+                (click)="confirmDelete(vehicle)" 
+                class="btn-delete glass-effect"
+                title="Delete Vehicle">
+                🗑️ Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="filteredVehicles.length === 0 && !loading" class="empty-state">
+        <div class="empty-icon">🔍</div>
+        <p>{{ searchQuery ? 'No vehicles match your search' : 'No vehicles found' }}</p>
+        <p class="empty-hint">{{ searchQuery ? 'Try different search terms' : 'Add your first vehicle using the form on the left' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div *ngIf="vehicleToDelete" class="modal-overlay" (click)="cancelDelete()">
+    <div class="modal-content glass-effect" (click)="$event.stopPropagation()">
+      <h3>⚠️ Confirm Deletion</h3>
+      <p>Are you sure you want to delete <strong>{{ vehicleToDelete.name }}</strong>?</p>
+      <p class="warning-text">This action cannot be undone and will remove all associated data.</p>
+      <div class="modal-actions">
+        <button (click)="cancelDelete()" class="btn-secondary glass-effect">Cancel</button>
+        <button (click)="deleteVehicle()" class="btn-danger glass-effect">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate Data Modal -->
+  <div *ngIf="vehicleToGenerate" class="modal-overlay" (click)="cancelGenerate()">
+    <div class="modal-content glass-effect generate-modal" (click)="$event.stopPropagation()">
+      <h3>📊 Generate Telemetry Data</h3>
+      <p>Generate telemetry readings for <strong>{{ vehicleToGenerate.name }}</strong></p>
+
+      <div class="form-group">
+        <label>Number of Readings (1-1000)</label>
+        <input 
+          type="number" 
+          [(ngModel)]="readingsCount" 
+          min="1" 
+          max="1000"
+          class="form-input glass-effect"
+          placeholder="Enter number of readings"
+          (keyup.enter)="confirmGenerate()"
+          [disabled]="generatingData">
+      </div>
+
+      <div *ngIf="generateError" class="error-message-small">
+        {{ generateError }}
+      </div>
+
+      <div *ngIf="generateSuccess" class="success-message-small">
+        {{ generateSuccess }}
+      </div>
+
+      <div *ngIf="generatingData" class="generating-status">
+        <div class="spinner-small"></div>
+        <p>Generating {{ readingsCount }} readings...</p>
+      </div>
+
+      <div class="modal-actions" *ngIf="!generatingData">
+        <button (click)="cancelGenerate()" class="btn-secondary glass-effect">Cancel</button>
+        <button (click)="confirmGenerate()" class="btn-primary glass-effect" [disabled]="!readingsCount || readingsCount < 1 || readingsCount > 1000">
+          Generate Data
+        </button>
+      </div>
+
+      <div class="modal-actions" *ngIf="generatingData || generateSuccess">
+        <button (click)="closeGenerateModal()" class="btn-primary glass-effect">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading vehicles...</p>
+  </div>
+</div>

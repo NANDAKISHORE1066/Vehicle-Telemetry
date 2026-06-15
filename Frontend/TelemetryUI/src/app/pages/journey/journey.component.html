@@ -1,0 +1,63 @@
+<div class="page-container">
+      <div class="page-header">
+        <h2>🗺️ Journey Tracking</h2>
+        <p>High-performance vehicle routes</p>
+      </div>
+
+      <div class="journey-grid">
+        <div *ngFor="let vehicle of highPerformanceVehicles" class="journey-card glass-effect">
+          <div class="vehicle-header">
+            <div class="vehicle-badge">
+              <span class="vehicle-initial">{{ vehicle.vehicleName.charAt(0) }}</span>
+            </div>
+            <div class="vehicle-title">
+              <h3>{{ vehicle.vehicleName }}</h3>
+              <p>{{ vehicle.vehicleModel }}</p>
+            </div>
+            <div class="performance-badge">
+              <span class="score">{{ vehicle.performanceScore?.toFixed(1) }}</span>
+              <span class="label">Score</span>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric glass-effect">
+              <span class="metric-icon">⚡</span>
+              <div class="metric-content">
+                <p class="metric-label">Max Speed</p>
+                <p class="metric-value">{{ vehicle.maxSpeed?.toFixed(1) }} km/h</p>
+              </div>
+            </div>
+            <div class="metric glass-effect">
+              <span class="metric-icon">🌡️</span>
+              <div class="metric-content">
+                <p class="metric-label">Max Temp</p>
+                <p class="metric-value">{{ vehicle.maxTemp?.toFixed(1) }} °C</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="journey-timeline" *ngIf="journeyData[vehicle.vehicleId]">
+            <h4>📍 Journey Points ({{ journeyData[vehicle.vehicleId].readings.length }})</h4>
+            <div class="timeline-scroll">
+              <div *ngFor="let point of journeyData[vehicle.vehicleId].readings.slice(0, 8); let i = index" class="timeline-point glass-effect">
+                <div class="point-marker">{{ i + 1 }}</div>
+                <div class="point-details">
+                  <p class="point-time">{{ point.timestamp | date:'short' }}</p>
+                  <p class="point-coords">{{ point.latitude?.toFixed(4) }}, {{ point.longitude?.toFixed(4) }}</p>
+                  <div class="point-metrics">
+                    <span class="metric-chip">⚡ {{ point.speed?.toFixed(0) }} km/h</span>
+                    <span class="metric-chip">🌡️ {{ point.engineTemp?.toFixed(0) }}°C</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Loading journey data...</p>
+      </div>
+    </div>

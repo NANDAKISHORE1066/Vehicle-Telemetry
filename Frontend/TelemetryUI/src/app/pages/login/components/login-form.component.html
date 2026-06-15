@@ -1,0 +1,73 @@
+<form (ngSubmit)="onSubmit()" class="auth-form">
+  <div class="form-group">
+    <label>
+      <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      Username
+    </label>
+    <input 
+      type="text" 
+      [(ngModel)]="loginData.username" 
+      name="username"
+      placeholder="Enter username"
+      class="form-input glass-effect"
+      required
+      [disabled]="loading">
+  </div>
+
+  <div class="form-group">
+    <label>
+      <svg class="label-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      Password
+    </label>
+    <input 
+      type="password" 
+      [(ngModel)]="loginData.password" 
+      name="password"
+      placeholder="Enter password"
+      class="form-input glass-effect"
+      required
+      [disabled]="loading">
+  </div>
+
+  <div *ngIf="error" class="error-message glass-effect">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9" y2="15"/>
+      <line x1="9" y1="9" x2="15" y2="15"/>
+    </svg>
+    {{ error }}
+  </div>
+
+  <div *ngIf="success" class="success-message glass-effect">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    {{ success }}
+  </div>
+
+  <button type="submit" class="btn-auth glass-effect" [disabled]="loading" [class.success]="success" [class.animating]="isAnimating" [class.error]="isError">
+    <span class="btn-car-icon" [class.driving]="isAnimating" [class.error-spin]="isError">⛟</span>
+   
+    <span class="smoke-container" *ngIf="isAnimating">
+      <span class="smoke smoke-1"></span>
+      <span class="smoke smoke-2"></span>
+      <span class="smoke smoke-3"></span>
+      <span class="smoke smoke-4"></span>
+      <span class="smoke smoke-5"></span>
+      <span class="smoke smoke-6"></span>
+      <span class="smoke smoke-7"></span>
+    </span>
+    <span class="btn-text" [class.sliding]="isAnimating">
+      <span *ngIf="!loading && !success">Sign In</span>
+      <span *ngIf="loading">Signing in...</span>
+      <span *ngIf="success">Success!</span>
+    </span>
+  </button>
+</form>

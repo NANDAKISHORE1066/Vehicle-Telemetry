@@ -13,7 +13,7 @@ export class ThemeService {
     if (savedTheme !== null) {
       this.setDarkMode(savedTheme === 'true');
     } else {
-      this.setDarkMode(true); // Default to dark mode
+      this.setDarkMode(true); 
     }
   }
 

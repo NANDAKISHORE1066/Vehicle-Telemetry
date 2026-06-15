@@ -21,7 +21,7 @@
   color: var(--text-primary);
 }
 
-/* Top Speed Vehicles */
+
 .rank-badge {
   display: inline-block;
   padding: 4px 12px;
@@ -56,7 +56,6 @@
   font-weight: 600;
 }
 
-/* Performance Grid */
 .performance-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
@@ -134,7 +133,6 @@
   color: #10b981;
 }
 
-/* Journey Timeline */
 .journey-timeline {
   margin-top: 20px;
 }
@@ -212,7 +210,7 @@
   font-weight: 500;
 }
 
-/* Console Replay */
+
 .replay-controls {
   display: flex;
   gap: 10px;

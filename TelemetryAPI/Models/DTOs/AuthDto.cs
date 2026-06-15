@@ -30,7 +30,7 @@ public class RegisterRequest
     public string Password { get; set; } = string.Empty;
 
     [Required]
-    public string Role { get; set; } = "User"; // Default to User
+    public string Role { get; set; } = "User"; 
 
     public string? Email { get; set; }
     public string? Department { get; set; }

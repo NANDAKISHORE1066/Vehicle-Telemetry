@@ -9,9 +9,9 @@ namespace TelemetryAPI.Models
         public double? EngineTemp { get; set; }
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
-        public double? FuelLevel { get; set; }  // Fuel level in percentage (0-100)
-        public double? RPM { get; set; }        // Engine RPM
-        public double? Distance { get; set; }   // Distance traveled in meters
+        public double? FuelLevel { get; set; }  
+        public double? RPM { get; set; }        
+        public double? Distance { get; set; }   
 
         // Navigation property
         public Vehicle? Vehicle { get; set; }

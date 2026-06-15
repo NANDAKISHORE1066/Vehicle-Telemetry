@@ -1,0 +1,131 @@
+<div class="page-container">
+      <div class="page-header">
+        <h2>📈 Analytics Dashboard</h2>
+        <p>Comprehensive performance metrics and visualizations</p>
+      </div>
+
+    
+      <div class="controls-panel glass-effect">
+        <label class="control-label">Select Vehicle for Detailed Analysis:</label>
+        <select class="vehicle-select glass-effect" [(ngModel)]="selectedVehicleId" (change)="onVehicleChange()">
+          <option value="">All Vehicles</option>
+          <option *ngFor="let vehicle of vehicles" [value]="vehicle.id">
+            {{ vehicle.name }} - {{ vehicle.model }}
+          </option>
+        </select>
+      </div>
+
+    
+      <div class="charts-grid">
+        <!-- Speed Distribution Donut -->
+        <div class="chart-card glass-effect">
+          <div class="chart-header">
+            <h4 class="chart-title">⚡ Speed Distribution</h4>
+            <p class="chart-description">{{ getChartDescription('speed') }}</p>
+          </div>
+          <div class="chart-container" *ngIf="!loading">
+            <canvas baseChart
+              [data]="speedDonutData"
+              [options]="donutOptions"
+              [type]="'doughnut'">
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Temperature Distribution Donut -->
+        <div class="chart-card glass-effect">
+          <div class="chart-header">
+            <h4 class="chart-title">🌡️ Temperature Distribution</h4>
+            <p class="chart-description">{{ getChartDescription('temp') }}</p>
+          </div>
+          <div class="chart-container" *ngIf="!loading">
+            <canvas baseChart
+              [data]="tempDonutData"
+              [options]="donutOptions"
+              [type]="'doughnut'">
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Speed Over Time Line -->
+        <div class="chart-card glass-effect full-width">
+          <div class="chart-header">
+            <h4 class="chart-title">📈 Speed vs Time</h4>
+            <p class="chart-description">{{ getChartDescription('speedTime') }}</p>
+          </div>
+          <div class="chart-container" *ngIf="!loading">
+            <canvas baseChart
+              [data]="speedOverTimeData"
+              [options]="lineChartOptions"
+              [type]="'line'">
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Temperature Over Time Line -->
+        <div class="chart-card glass-effect full-width">
+          <div class="chart-header">
+            <h4 class="chart-title">🌡️ Engine Temperature vs Time</h4>
+            <p class="chart-description">{{ getChartDescription('tempTime') }}</p>
+          </div>
+          <div class="chart-container" *ngIf="!loading">
+            <canvas baseChart
+              [data]="tempOverTimeData"
+              [options]="lineChartOptions"
+              [type]="'line'">
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Distance Covered Line -->
+        <div class="chart-card glass-effect full-width">
+          <div class="chart-header">
+            <h4 class="chart-title">🛣️ Distance Covered vs Time</h4>
+            <p class="chart-description">{{ getChartDescription('distance') }}</p>
+          </div>
+          <div class="chart-container" *ngIf="!loading">
+            <canvas baseChart
+              [data]="distanceOverTimeData"
+              [options]="lineChartOptions"
+              [type]="'line'">
+            </canvas>
+          </div>
+        </div>
+
+        <!-- RPM Over Time Line -->
+        <div class="chart-card glass-effect full-width">
+          <div class="chart-header">
+            <h4 class="chart-title">⚙️ Engine RPM vs Time</h4>
+            <p class="chart-description">{{ getChartDescription('rpm') }}</p>
+          </div>
+          <div class="chart-container" *ngIf="!loading">
+            <canvas baseChart
+              [data]="rpmOverTimeData"
+              [options]="lineChartOptions"
+              [type]="'line'">
+            </canvas>
+          </div>
+        </div>
+
+        <!-- Fuel Level Over Time Line -->
+        <div class="chart-card glass-effect full-width">
+          <div class="chart-header">
+            <h4 class="chart-title">⛽ Fuel Level vs Time</h4>
+            <p class="chart-description">{{ getChartDescription('fuel') }}</p>
+          </div>
+          <div class="chart-container" *ngIf="!loading">
+            <canvas baseChart
+              [data]="fuelOverTimeData"
+              [options]="lineChartOptions"
+              [type]="'line'">
+            </canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Loading analytics...</p>
+      </div>
+    </div>
+  

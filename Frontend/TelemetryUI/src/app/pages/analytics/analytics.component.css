@@ -1,0 +1,46 @@
+.page-container { padding: 1rem; }
+    .page-header h2 { font-size: 1.2rem; font-weight: 700; margin: 0 0 0.2rem 0; color: #e2e8f0; }
+    .page-header p { color: #94a3b8; font-size: 0.7rem; margin: 0 0 0.8rem 0; }
+
+    .controls-panel { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; border-radius: 8px; margin-bottom: 0.8rem; }
+    .control-label { color: #e2e8f0; font-weight: 600; font-size: 0.7rem; }
+    .vehicle-select { 
+      padding: 0.4rem 0.6rem; 
+      border-radius: 6px; 
+      border: 1px solid rgba(167, 139, 250, 0.3); 
+      background: rgba(15, 23, 42, 0.8); 
+      color: #e2e8f0; 
+      font-size: 0.7rem; 
+      cursor: pointer; 
+      min-width: 180px; 
+    }
+    .vehicle-select option { 
+      background: rgba(15, 23, 42, 0.95); 
+      color: #e2e8f0; 
+      padding: 0.3rem; 
+      font-size: 0.7rem;
+    }
+    .vehicle-select:focus { outline: none; border-color: #a78bfa; }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.8rem; }
+    .chart-card { padding: 0.8rem; border-radius: 10px; }
+    .chart-card.full-width { grid-column: 1 / -1; }
+
+    .chart-header { margin-bottom: 0.6rem; border-bottom: 1px solid rgba(167, 139, 250, 0.2); padding-bottom: 0.5rem; }
+    .chart-title { font-size: 0.8rem; font-weight: 700; color: #e2e8f0; margin: 0 0 0.3rem 0; display: flex; align-items: center; gap: 0.3rem; }
+    .chart-description { font-size: 0.6rem; color: #94a3b8; margin: 0; font-style: italic; }
+
+    .chart-container { height: 220px; position: relative; }
+    .loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; }
+    .spinner { width: 35px; height: 35px; border: 3px solid rgba(167, 139, 250, 0.3); border-top-color: #a78bfa; border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Light Theme Overrides */
+    :host-context(.light-theme) .page-header h2 { color: #1e293b; }
+    :host-context(.light-theme) .page-header p { color: #64748b; }
+    :host-context(.light-theme) .control-label { color: #1e293b; }
+    :host-context(.light-theme) .vehicle-select { background: rgba(255, 255, 255, 0.9); color: #1e293b; border-color: rgba(102, 126, 234, 0.3); }
+    :host-context(.light-theme) .vehicle-select option { background: rgba(255, 255, 255, 0.98); color: #1e293b; }
+    :host-context(.light-theme) .chart-title { color: #1e293b; }
+    :host-context(.light-theme) .chart-description { color: #64748b; }
+    :host-context(.light-theme) .loading p { color: #64748b; }

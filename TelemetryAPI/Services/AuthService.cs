@@ -11,7 +11,6 @@ public class AuthService(AppDbContext context)
 {
     public async Task<LoginResponse?> Login(LoginRequest request)
     {
-        // Check in Users table
         var user = await context.Users
             .FirstOrDefaultAsync(u => u.Username == request.Username);
 
@@ -26,7 +25,7 @@ public class AuthService(AppDbContext context)
             };
         }
 
-        // Check in Admins table
+       
         var admin = await context.Admins
             .FirstOrDefaultAsync(a => a.Username == request.Username);
 
@@ -46,7 +45,7 @@ public class AuthService(AppDbContext context)
 
     public async Task<object?> Register(RegisterRequest request)
     {
-        // Check if username exists in either table
+       
         if (await context.Users.AnyAsync(u => u.Username == request.Username) ||
             await context.Admins.AnyAsync(a => a.Username == request.Username))
         {

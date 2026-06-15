@@ -1,0 +1,98 @@
+
+.vms-header { 
+  background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  margin-bottom: 2rem;
+}
+
+.header-brand { 
+  display: flex; 
+  align-items: center; 
+  gap: 0.75rem; 
+}
+
+.vms-car-logo {
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vms-car-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.brand-text h1 {
+  margin: 0; 
+  font-size: 0.95rem; 
+  font-weight: 700; 
+  color: white;
+  text-shadow: none;
+}
+
+.brand-text p { 
+  margin: 0.125rem 0 0 0; 
+  font-size: 0.65rem; 
+  color: rgba(255,255,255,0.9);
+}
+
+.header-actions { 
+  display: flex; 
+  align-items: center; 
+  gap: 0.75rem; 
+}
+
+.user-info { 
+  display: flex; 
+  align-items: center; 
+  gap: 0.35rem; 
+  background: rgba(255,255,255,0.15);
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  color: white;
+  font-weight: 500;
+  font-size: 0.8rem;
+}
+
+.user-info svg { 
+  width: 14px; 
+  height: 14px; 
+}
+
+.logout-btn { 
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem; 
+  background: rgba(255,255,255,0.2); 
+  color: white; 
+  border: 1px solid rgba(255,255,255,0.3); 
+  border-radius: 6px; 
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.logout-btn:hover { 
+  background: rgba(255,255,255,0.3); 
+  transform: translateY(-1px); 
+}
+
+.logout-btn svg { 
+  width: 14px; 
+  height: 14px; 
+}
